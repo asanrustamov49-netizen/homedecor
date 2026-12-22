@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/icons/logo.svg" alt="HomeDecor logo" width="320">
+
 # HomeDecor
 
 ### Thoughtful spaces. Better living.
@@ -312,7 +314,7 @@ Some product and infrastructure choices remain intentionally open until the rele
 - final authentication implementation;
 - final database driver configuration for the deployment runtime.
 
-Decided: prices are in KGS, orders require a signed-in customer, and product variants (SKU) are part of the first version.
+Decided: the interface is in Russian and Kyrgyz, prices are in KGS, payment is on delivery, orders require a signed-in customer, and product variants (SKU) are part of the first version.
 
 These decisions should be made before implementing the features that depend on them, rather than guessed early.
 
