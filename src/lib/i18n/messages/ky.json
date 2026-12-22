@@ -4,7 +4,8 @@
     "description": "Эмерек жана үй жасалга буюмдарынын интернет-дүкөнү."
   },
   "Navigation": {
-    "catalog": "Каталог"
+    "catalog": "Каталог",
+    "information": "Маалымат"
   },
   "Header": {
     "skipToContent": "Негизги бөлүккө өтүү",

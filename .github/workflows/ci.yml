@@ -40,5 +40,11 @@ jobs:
       - run: npm run typecheck
       - run: psql "$DATABASE_URL" -c "CREATE DATABASE homedecor_test"
       - run: npm run db:migrate
+      - run: npm run db:seed
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          EMAIL_TRANSPORT: local
+          IMAGE_STORAGE: local

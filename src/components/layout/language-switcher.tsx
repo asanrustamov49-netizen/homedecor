@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { usePathname } from "@/lib/i18n/navigation";
 import { routing } from "@/lib/i18n/routing";
 
-const LANGUAGE_NAMES = { ru: "Русский", ky: "Кыргызча" } as const;
 const SHORT_NAMES = { ru: "Рус", ky: "Кыр" } as const;
 
 export function LanguageSwitcher() {
@@ -24,7 +23,6 @@ export function LanguageSwitcher() {
           href={`/${locale}${pathname === "/" ? "" : pathname}${query ? `?${query}` : ""}`}
           hrefLang={locale}
           lang={locale}
-          aria-label={LANGUAGE_NAMES[locale]}
           aria-current={locale === current ? "true" : undefined}
           className={cn(
             "grid min-h-11 min-w-10 place-items-center px-1.5 underline-offset-4 hover:underline",

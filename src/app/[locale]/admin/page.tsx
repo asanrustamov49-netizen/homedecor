@@ -16,7 +16,7 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="grid gap-12">
+    <div className="grid grid-cols-1 gap-12">
       <h1 className="text-4xl">{t("summary")}</h1>
       <section>
         <h2 className="mb-4 text-2xl">{t("orders")}</h2>

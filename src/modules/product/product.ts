@@ -133,3 +133,20 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   const variants = await listVariants(content.id);
   return variants.length > 0 ? { ...content, variants } : null;
 }
+
+/** Addresses of all visible products, for the sitemap. */
+export async function listProductSlugs(): Promise<string[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+
+  const rows = await query<{ slug: string }>(`
+    SELECT p.slug FROM products p
+    JOIN categories c ON c.id = p.category_id AND c.is_active
+    WHERE p.is_active AND EXISTS (
+      SELECT 1 FROM product_variants WHERE product_id = p.id AND is_active
+    )
+    ORDER BY p.id
+  `);
+  return rows.map((row) => row.slug);
+}

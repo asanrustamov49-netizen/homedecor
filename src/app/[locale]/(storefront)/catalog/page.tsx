@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import {
   CatalogResults,
   CatalogResultsSkeleton,
 } from "@/modules/catalog/components/catalog-results";
+import { getAlternates } from "@/lib/i18n/alternates";
 import { CategoryNav } from "@/modules/catalog/components/category-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Catalog");
-  return { title: t("title"), description: t("description") };
+  const [t, locale] = await Promise.all([
+    getTranslations("Catalog"),
+    getLocale(),
+  ]);
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: getAlternates(locale, "/catalog"),
+  };
 }
 
 export default async function CatalogPage({

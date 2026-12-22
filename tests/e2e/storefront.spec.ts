@@ -28,7 +28,7 @@ test("the language switcher keeps the page and its filters", async ({
   page,
 }) => {
   await page.goto("/ru/catalog?color=green");
-  await page.getByRole("link", { name: "Кыргызча" }).click();
+  await page.getByRole("link", { name: "Кыр", exact: true }).click();
   await expect(page).toHaveURL(/\/ky\/catalog\?color=green$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ky");
   await expect(page.getByRole("checkbox", { name: "Жашыл" })).toBeChecked();

@@ -8,7 +8,7 @@ export default function NotFound() {
 
   return (
     <main className="page-container">
-      <EmptyState title={t("title")} text={t("text")}>
+      <EmptyState heading="h1" title={t("title")} text={t("text")}>
         <Button asChild>
           <Link href="/catalog">{t("action")}</Link>
         </Button>

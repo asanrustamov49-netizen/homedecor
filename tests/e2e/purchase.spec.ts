@@ -21,6 +21,8 @@ const submit = (page: Page) =>
 test("a guest fills the cart, signs up and orders", async ({ page }) => {
   await addToCart(page);
   await page.getByRole("link", { name: "Корзина, товаров: 1" }).click();
+  // The product page has the same button until the cart opens.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Корзина");
   await page.getByRole("button", { name: "Больше" }).click();
   await expect(page.getByRole("main")).toContainText("3 800");
 
@@ -78,8 +80,16 @@ test("a repeated order after a lost connection is not doubled", async ({
   await submit(page).click();
   await expect(page).toHaveURL(/\/account\/orders\/\d+\?created=1$/);
 
+  const orderUrl = page.url();
   await page.goto("/ru/account/orders");
   await expect(page.getByRole("link", { name: /^HD-\d+$/ })).toHaveCount(1);
+
+  // Another customer cannot open this order.
+  await page.context().clearCookies();
+  await register(page);
+  await expect(page).toHaveURL(/\/account$/);
+  await page.goto(orderUrl);
+  await expect(page.getByText("Страница не найдена")).toBeVisible();
 });
 
 test("an expired session on checkout is explained", async ({ page }) => {

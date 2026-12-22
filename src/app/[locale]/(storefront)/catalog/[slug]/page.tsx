@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getAlternates } from "@/lib/i18n/alternates";
 import { getCategoryBySlug } from "@/modules/catalog/categories";
 import {
   CatalogResults,
@@ -21,6 +22,7 @@ export async function generateMetadata({
     ? {
         title: category.name[locale],
         description: category.description[locale],
+        alternates: getAlternates(locale, `/catalog/${slug}`),
       }
     : {};
 }

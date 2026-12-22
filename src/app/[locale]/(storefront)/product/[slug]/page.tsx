@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAlternates } from "@/lib/i18n/alternates";
 import { Link } from "@/lib/i18n/navigation";
 import { ProductGrid } from "@/modules/catalog/components/product-grid";
 import { listRelatedProducts } from "@/modules/catalog/products";
@@ -28,6 +29,7 @@ export async function generateMetadata({
     ? {
         title: product.name[locale],
         description: product.description[locale],
+        alternates: getAlternates(locale, `/product/${slug}`),
         openGraph: { images: product.images.slice(0, 1).map(({ url }) => url) },
       }
     : {};

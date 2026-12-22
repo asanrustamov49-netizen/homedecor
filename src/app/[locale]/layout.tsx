@@ -29,6 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteConfig.url),
     title: { default: t("title"), template: `%s — ${siteConfig.name}` },
     description: t("description"),
+    openGraph: {
+      siteName: siteConfig.name,
+      type: "website",
+      images: "/images/og.png",
+    },
     icons: { icon: "/icons/logo-mark.svg" },
   };
 }

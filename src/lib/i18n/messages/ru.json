@@ -4,7 +4,8 @@
     "description": "Интернет-магазин мебели и предметов интерьера."
   },
   "Navigation": {
-    "catalog": "Каталог"
+    "catalog": "Каталог",
+    "information": "Информация"
   },
   "Header": {
     "skipToContent": "Перейти к содержимому",

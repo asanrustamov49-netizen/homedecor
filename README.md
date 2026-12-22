@@ -160,6 +160,8 @@ Fill in the values required by the features currently implemented.
 | `DATABASE_URL_UNPOOLED` | Direct connection string of the same database                   | For migrations               |
 | `TEST_DATABASE_URL`   | Separate database whose data tests may delete                     | For integration tests        |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Resend key and verified sender for password reset letters | Password reset in production |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for product photos                      | Photo upload in production   |
+| `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk     | Local production builds only |
 | `NEXT_PUBLIC_APP_URL` | Public application origin used by the application                 | Recommended                  |
 
 Do not commit `.env.local` or real credentials. Keep `.env.example` limited to variable names and safe example values.
@@ -179,7 +181,17 @@ npm run build
 npm run start
 ```
 
-The exact scripts available in the repository are defined in `package.json`. The commands below should only be used once their scripts exist.
+All scripts are defined in `package.json`.
+
+### 6. Open the admin area
+
+Register on the site, then give the account the administrator role:
+
+```bash
+npm run admin:grant -- you@example.com
+```
+
+The admin area is at `/ru/admin`. The command changes the database from `.env.local`.
 
 ## Database workflow
 
@@ -201,13 +213,11 @@ Example naming convention:
 
 ```text
 db/migrations/
-├── 001_create_users.sql
-├── 002_create_categories.sql
-├── 003_create_products.sql
-└── 004_create_orders.sql
+├── 001_catalog.sql
+├── 002_users.sql
+├── 003_cart_favorites.sql
+└── 004_orders.sql
 ```
-
-The names above are illustrative; actual migration files should reflect the schema that is implemented.
 
 Each file runs once, in its own transaction, and is recorded in `schema_migrations`. Do not edit a migration after it has been applied: add a new one.
 
@@ -250,18 +260,19 @@ For deployment, use a Neon connection configuration suitable for the target runt
 
 ## Quality checks
 
-Before considering a change complete, run the checks that are actually configured in `package.json`.
-
-Common checks may include:
+Before considering a change complete, run:
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 ```
 
 `typecheck` generates the Next.js route types first. `npm test` needs `TEST_DATABASE_URL`; `npm run test:unit` runs without a database. The same checks run in GitHub Actions.
+
+`test:e2e` drives a browser against the production build. It needs a migrated and seeded database and creates users, products and orders there, so never point it at production. Set `EMAIL_TRANSPORT=local` and `IMAGE_STORAGE=local` for it.
 
 A local database for tests can be started with Docker:
 
@@ -270,8 +281,6 @@ docker run -d --name homedecor-test-db -e POSTGRES_PASSWORD=postgres -e POSTGRES
 ```
 
 Its address is `postgresql://postgres:postgres@localhost:5433/homedecor_test`.
-
-If a script is not configured, do not assume it exists. Add or document it as a separate project decision.
 
 For UI changes, also verify:
 
@@ -283,16 +292,14 @@ For UI changes, also verify:
 
 ## Roadmap
 
-The implementation is expected to progress in the following order:
-
-- [ ] **Foundation** — Next.js configuration, styling setup, shared conventions, database connection and initial migrations.
-- [ ] **Visual foundation** — design tokens, typography, layout primitives, header and footer.
-- [ ] **Storefront** — homepage, category navigation and product cards.
-- [ ] **Catalog** — product data, search, filters, sorting and pagination.
-- [ ] **Product experience** — product details, gallery and availability.
-- [ ] **Customer flows** — authentication, favorites, cart and checkout.
-- [ ] **Order management** — customer order history and status lifecycle.
-- [ ] **Admin workspace** — product, category and order management.
+- [x] **Foundation** — Next.js configuration, styling setup, shared conventions, database connection and initial migrations.
+- [x] **Visual foundation** — design tokens, typography, layout primitives, header and footer.
+- [x] **Storefront** — homepage, category navigation and product cards.
+- [x] **Catalog** — product data, search, filters, sorting and pagination.
+- [x] **Product experience** — product details, gallery and availability.
+- [x] **Customer flows** — authentication, favorites, cart and checkout.
+- [x] **Order management** — customer order history and status lifecycle.
+- [x] **Admin workspace** — product, category and order management.
 - [ ] **Production readiness** — tests, accessibility, SEO, monitoring and deployment hardening.
 
 Checklist items should be updated only when the corresponding work is implemented and verified.
@@ -309,6 +316,10 @@ At a high level:
 4. Confirm the production database connection and migration state.
 5. Deploy and verify the critical customer flows.
 
+### Rollback
+
+In Vercel, open Deployments, choose the previous working deployment and select Instant Rollback. The database is not rolled back, so each migration must also work with the previous version of the code: add columns first, remove old ones in a later release.
+
 Do not put production secrets in GitHub source files. Preview and production environments should use deliberately configured environment variables and appropriate database environments.
 
 ## Project documentation
@@ -323,16 +334,13 @@ Do not put production secrets in GitHub source files. Preview and production env
 
 ## Scope and decisions
 
-Some product and infrastructure choices remain intentionally open until the relevant implementation stage:
+Implemented with preliminary choices that the owner still has to confirm:
 
-- delivery geography;
-- delivery pricing and available payment methods;
-- image storage and email providers;
-- final authentication implementation.
+- delivery areas and prices (`src/modules/orders/delivery.ts`);
+- Resend for letters and Vercel Blob for photos;
+- texts of the information pages (`src/modules/info/content.ts`) and the Kyrgyz translation.
 
-Decided: the interface is in Russian and Kyrgyz, prices are in KGS, payment is on delivery, orders require a signed-in customer, and product variants (SKU) are part of the first version.
-
-These decisions should be made before implementing the features that depend on them, rather than guessed early.
+Decided: the interface is in Russian and Kyrgyz, prices are in KGS, payment is on delivery, orders require a signed-in customer, product variants (SKU) are part of the first version, and sessions are stored in PostgreSQL.
 
 ---
 
