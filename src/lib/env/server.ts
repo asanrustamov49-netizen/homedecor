@@ -1,8 +1,16 @@
 import "server-only";
 import { z } from "zod";
 
+// A copied .env.example leaves unused variables empty.
+function optional<Schema extends z.ZodType>(schema: Schema) {
+  return z.preprocess((value) => value || undefined, schema.optional());
+}
+
 const serverEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  EMAIL_TRANSPORT: optional(z.literal("local")),
+  RESEND_API_KEY: optional(z.string()),
+  EMAIL_FROM: optional(z.string()),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

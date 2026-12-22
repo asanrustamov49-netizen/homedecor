@@ -15,9 +15,11 @@
     "test:unit": "vitest run --project unit",
     "test:e2e": "playwright test",
     "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mts",
-    "db:seed": "node --env-file-if-exists=.env.local db/seed.mts"
+    "db:seed": "node --env-file-if-exists=.env.local db/seed.mts",
+    "admin:grant": "node --env-file-if-exists=.env.local db/admin-grant.mts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.25",
     "@tanstack/react-query": "^5.108.9",
     "@vercel/functions": "^4.0.7",
     "axios": "^1.22.0",

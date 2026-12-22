@@ -27,6 +27,16 @@ for (const name of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
 
 process.env.DATABASE_URL = testUrl;
 
+// Cookies and after() work only inside a running request.
+vi.mock("next/headers", async () => {
+  const { cookieStore } = await import("./request-mocks");
+  return { cookies: async () => cookieStore };
+});
+vi.mock("next/server", async () => {
+  const { after } = await import("./request-mocks");
+  return { after };
+});
+
 // Cache functions work only inside a running Next.js server.
 vi.mock("next/cache", () => ({
   cacheLife: () => {},

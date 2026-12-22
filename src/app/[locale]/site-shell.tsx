@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { AccountLink } from "@/modules/auth/components/account-link";
 import { listCategories } from "@/modules/catalog/categories";
 
 /** Shared frame of the storefront, sign-in and account pages. */
@@ -25,6 +26,11 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           { href: "/catalog", label: t("catalog") },
           ...categoryLinks.slice(0, 4),
         ]}
+        actions={
+          <Suspense fallback={<div className="size-11" />}>
+            <AccountLink />
+          </Suspense>
+        }
       />
       <main id="content" tabIndex={-1} className="min-h-[60vh] outline-none">
         {children}

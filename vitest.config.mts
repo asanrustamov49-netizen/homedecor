@@ -15,7 +15,12 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", include: ["src/**/*.test.ts"] },
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          // Password hashing is slow on purpose.
+          testTimeout: 20_000,
+        },
       },
       {
         extends: true,
@@ -23,6 +28,8 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           setupFiles: ["tests/integration/setup.ts"],
+          // next-intl imports Next.js without file extensions, Node.js cannot.
+          server: { deps: { inline: ["next-intl"] } },
           fileParallelism: false,
           // A remote Neon database answers slower than a local one.
           testTimeout: 30_000,

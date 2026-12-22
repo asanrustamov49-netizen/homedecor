@@ -159,7 +159,7 @@ Fill in the values required by the features currently implemented.
 | `DATABASE_URL`        | Neon PostgreSQL connection string (pooled)                        | For database-backed features |
 | `DATABASE_URL_UNPOOLED` | Direct connection string of the same database                   | For migrations               |
 | `TEST_DATABASE_URL`   | Separate database whose data tests may delete                     | For integration tests        |
-| `AUTH_SECRET`         | Secret used by the selected authentication/session implementation | Once auth is configured      |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Resend key and verified sender for password reset letters | Password reset in production |
 | `NEXT_PUBLIC_APP_URL` | Public application origin used by the application                 | Recommended                  |
 
 Do not commit `.env.local` or real credentials. Keep `.env.example` limited to variable names and safe example values.

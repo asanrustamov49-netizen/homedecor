@@ -247,7 +247,7 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 | Область | Endpoints |
 |---|---|
 | Каталог | `GET /products`, `GET /products/[slug]`, `GET /categories`, `GET /categories/[slug]`, `GET /search?q=` |
-| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password/forgot`, `POST /auth/password/reset` |
 | Профиль | `GET`, `PATCH /account/profile` |
 | Корзина | `GET`, `POST /cart`, `PATCH`, `DELETE /cart/[variantId]`, `POST /cart/merge` |
 | Избранное | `GET`, `POST /favorites`, `DELETE /favorites/[productId]` |

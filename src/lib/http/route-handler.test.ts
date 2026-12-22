@@ -7,7 +7,11 @@ import { readJson, routeHandler } from "./route-handler";
 const bodySchema = z.object({ address: z.object({ city: z.string() }) });
 
 function post(body: string) {
-  return new Request("http://localhost/api/v1/test", { method: "POST", body });
+  return new Request("http://localhost/api/v1/test", {
+    method: "POST",
+    body,
+    headers: { origin: "http://localhost" },
+  });
 }
 
 const echo = routeHandler(async (request) =>

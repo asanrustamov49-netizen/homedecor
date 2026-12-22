@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { AppError, type ErrorFields } from "./app-error";
+import { assertSameOrigin } from "./same-origin";
 
 type RouteHandler<Context> = (
   request: Request,
@@ -13,6 +14,7 @@ export function routeHandler<Context>(
 ): RouteHandler<Context> {
   return async (request, context) => {
     try {
+      assertSameOrigin(request);
       return await handler(request, context);
     } catch (error) {
       // Next.js uses thrown values for redirects, 404 and prerendering.

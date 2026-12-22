@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Geist, Lora } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/lib/i18n/routing";
+import { Providers } from "./providers";
 import "@/styles/tailwind.css";
 import "../globals.scss";
 
@@ -38,7 +39,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   return (
     <html lang={locale} className={`${geistSans.variable} ${lora.variable}`}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
