@@ -73,7 +73,8 @@ The initial visual tokens are documented in [`ТЗ_HomeDecor.md`](./ТЗ_HomeDec
 | Server state    | TanStack Query                   | Client-side server-state synchronization       |
 | HTTP            | Axios                            | Client requests where an HTTP client is needed |
 | Database        | Neon PostgreSQL                  | Relational application data                    |
-| Database access | `pg` or a compatible Neon driver | Server-side SQL access                         |
+| Database access | `pg` with a connection pool      | Server-side SQL access                         |
+| Tests           | Vitest, Playwright (planned)     | Business rules, API and user flows             |
 | Deployment      | Vercel                           | Application hosting                            |
 | Version control | Git + GitHub                     | Source control and collaboration               |
 
@@ -119,10 +120,10 @@ The single source for the target structure, module ownership, data flow and cach
 
 ### Prerequisites
 
-- Node.js version compatible with the installed Next.js release (prefer an active LTS release).
+- Node.js 22.18 or newer, preferably an active LTS release (the migration script runs TypeScript directly).
 - npm.
 - Git.
-- A Neon PostgreSQL database for database-backed functionality.
+- A PostgreSQL database: Neon, or a local one for development and tests.
 
 ### 1. Clone the repository
 
@@ -155,7 +156,9 @@ Fill in the values required by the features currently implemented.
 
 | Variable              | Purpose                                                           | Required                     |
 | --------------------- | ----------------------------------------------------------------- | ---------------------------- |
-| `DATABASE_URL`        | Neon PostgreSQL connection string                                 | For database-backed features |
+| `DATABASE_URL`        | Neon PostgreSQL connection string (pooled)                        | For database-backed features |
+| `DATABASE_URL_UNPOOLED` | Direct connection string of the same database                   | For migrations               |
+| `TEST_DATABASE_URL`   | Separate database whose data tests may delete                     | For integration tests        |
 | `AUTH_SECRET`         | Secret used by the selected authentication/session implementation | Once auth is configured      |
 | `NEXT_PUBLIC_APP_URL` | Public application origin used by the application                 | Recommended                  |
 
@@ -188,7 +191,7 @@ A typical migration workflow:
 
 1. Create a new, sequentially named SQL migration in `db/migrations/`.
 2. Review constraints, indexes, defaults, and relationships.
-3. Apply the migration to the intended development database.
+3. Apply the migration to the intended development database with `npm run db:migrate`.
 4. Verify the resulting schema and affected application flows.
 5. Commit the migration with the related code changes.
 
@@ -203,6 +206,8 @@ db/migrations/
 ```
 
 The names above are illustrative; actual migration files should reflect the schema that is implemented.
+
+Each file runs once, in its own transaction, and is recorded in `schema_migrations`. Do not edit a migration after it has been applied: add a new one.
 
 For deployment, use a Neon connection configuration suitable for the target runtime. Serverless connection limits and pooling behavior must be considered. Never expose the database connection string to browser code.
 
@@ -250,10 +255,19 @@ Common checks may include:
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-`typecheck` generates the Next.js route types first.
+`typecheck` generates the Next.js route types first. `npm test` needs `TEST_DATABASE_URL`; `npm run test:unit` runs without a database. The same checks run in GitHub Actions.
+
+A local database for tests can be started with Docker:
+
+```bash
+docker run -d --name homedecor-test-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=homedecor_test -p 5433:5432 postgres:17
+```
+
+Its address is `postgresql://postgres:postgres@localhost:5433/homedecor_test`.
 
 If a script is not configured, do not assume it exists. Add or document it as a separate project decision.
 
@@ -300,6 +314,7 @@ Do not put production secrets in GitHub source files. Preview and production env
 | File                                   | Purpose                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------- |
 | [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md) | Product requirements, design direction, domain behavior and acceptance criteria |
+| [`plan.md`](./plan.md)                 | Implementation stages and their status                                          |
 | `AGENTS.md`                            | Engineering rules for AI agents (local file, not in the repository)             |
 | `CLAUDE.md`                            | Claude Code workflow (local file, not in the repository)                        |
 | `README.md`                            | Project overview, setup and development conventions                             |
@@ -311,8 +326,7 @@ Some product and infrastructure choices remain intentionally open until the rele
 - delivery geography;
 - delivery pricing and available payment methods;
 - image storage and email providers;
-- final authentication implementation;
-- final database driver configuration for the deployment runtime.
+- final authentication implementation.
 
 Decided: the interface is in Russian and Kyrgyz, prices are in KGS, payment is on delivery, orders require a signed-in customer, and product variants (SKU) are part of the first version.
 

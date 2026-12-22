@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import "@/styles/tailwind.css";
 import "./globals.scss";
 
 const geistSans = Geist({

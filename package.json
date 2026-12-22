@@ -2,30 +2,43 @@
   "name": "homedecor",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
+    "@vercel/functions": "^4.0.7",
     "axios": "^1.22.0",
     "next": "16.5.3",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
     "sass": "^1.109.0",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "typescript": "^5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,0 +1,27 @@
+import { existsSync } from "node:fs";
+
+if (existsSync(".env.local")) {
+  process.loadEnvFile(".env.local");
+}
+
+/** Neon pooled and direct addresses of one database differ only by "-pooler". */
+function databaseId(connectionString: string) {
+  const { host, pathname } = new URL(connectionString);
+  return host.replace("-pooler", "") + pathname;
+}
+
+const testUrl = process.env.TEST_DATABASE_URL;
+
+if (!testUrl) {
+  throw new Error("TEST_DATABASE_URL is not set. See .env.example.");
+}
+
+for (const name of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
+  const url = process.env[name];
+
+  if (url && databaseId(url) === databaseId(testUrl)) {
+    throw new Error(`TEST_DATABASE_URL points to the same database as ${name}`);
+  }
+}
+
+process.env.DATABASE_URL = testUrl;

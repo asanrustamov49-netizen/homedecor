@@ -1,0 +1,22 @@
+/* Design tokens from section 3 of ТЗ_HomeDecor.md, named the way shadcn/ui expects. */
+:root {
+  --background: #f7f5f0;
+  --foreground: #24231f;
+  --card: #ffffff;
+  --card-foreground: #24231f;
+  --popover: #ffffff;
+  --popover-foreground: #24231f;
+  --primary: #34432f;
+  --primary-foreground: #f7f5f0;
+  --secondary: #e9e1d7;
+  --secondary-foreground: #24231f;
+  --muted: #e9e1d7;
+  --muted-foreground: #6b675f;
+  --accent: #e9e1d7;
+  --accent-foreground: #24231f;
+  --destructive: #a3392b;
+  --border: #e8e4dd;
+  --input: #e8e4dd;
+  --ring: #34432f;
+  --radius: 0.5rem;
+}
