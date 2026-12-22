@@ -67,11 +67,17 @@ test("search engines get translations and no private pages", async ({
     /\/ru\/catalog$/,
   );
 
+  await page.goto("/ky");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/ky$/,
+  );
+
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/ky/product/cushion-kyrchyn</loc>");
   expect(sitemap).not.toMatch(/admin|account|checkout/);
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("Disallow: /*/admin");
+  expect(robots).toContain("Disallow: /ky/admin");
 });
 
 test("security headers are sent", async ({ request }) => {

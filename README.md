@@ -64,19 +64,19 @@ The initial visual tokens are documented in [`ТЗ_HomeDecor.md`](./ТЗ_HomeDec
 
 ## Technology
 
-| Layer           | Choice                           | Responsibility                                 |
-| --------------- | -------------------------------- | ---------------------------------------------- |
-| Application     | Next.js App Router               | Routing, rendering and server endpoints        |
-| UI              | React + TypeScript               | Components and application interfaces          |
-| Styling         | SCSS Modules + Tailwind CSS      | Local styling and utility composition          |
-| UI primitives   | shadcn/ui                        | Accessible, composable interface primitives    |
-| Server state    | TanStack Query                   | Client-side server-state synchronization       |
-| HTTP            | Axios                            | Client requests where an HTTP client is needed |
-| Database        | Neon PostgreSQL                  | Relational application data                    |
-| Database access | `pg` with a connection pool      | Server-side SQL access                         |
-| Tests           | Vitest, Playwright (planned)     | Business rules, API and user flows             |
-| Deployment      | Vercel                           | Application hosting                            |
-| Version control | Git + GitHub                     | Source control and collaboration               |
+| Layer           | Choice                       | Responsibility                                 |
+| --------------- | ---------------------------- | ---------------------------------------------- |
+| Application     | Next.js App Router           | Routing, rendering and server endpoints        |
+| UI              | React + TypeScript           | Components and application interfaces          |
+| Styling         | SCSS Modules + Tailwind CSS  | Local styling and utility composition          |
+| UI primitives   | shadcn/ui                    | Accessible, composable interface primitives    |
+| Server state    | TanStack Query               | Client-side server-state synchronization       |
+| HTTP            | Axios                        | Client requests where an HTTP client is needed |
+| Database        | Neon PostgreSQL              | Relational application data                    |
+| Database access | `pg` with a connection pool  | Server-side SQL access                         |
+| Tests           | Vitest, Playwright (planned) | Business rules, API and user flows             |
+| Deployment      | Vercel                       | Application hosting                            |
+| Version control | Git + GitHub                 | Source control and collaboration               |
 
 **Database approach:** the first version uses SQL directly rather than Prisma. Queries are kept in a server-only data-access layer and use parameters rather than string interpolation.
 
@@ -154,15 +154,15 @@ Copy-Item .env.example .env.local
 
 Fill in the values required by the features currently implemented.
 
-| Variable              | Purpose                                                           | Required                     |
-| --------------------- | ----------------------------------------------------------------- | ---------------------------- |
-| `DATABASE_URL`        | Neon PostgreSQL connection string (pooled)                        | For database-backed features |
-| `DATABASE_URL_UNPOOLED` | Direct connection string of the same database                   | For migrations               |
-| `TEST_DATABASE_URL`   | Separate database whose data tests may delete                     | For integration tests        |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend key and verified sender for password reset letters | Password reset in production |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for product photos                      | Photo upload in production   |
-| `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk     | Local production builds only |
-| `NEXT_PUBLIC_APP_URL` | Public application origin used by the application                 | Recommended                  |
+| Variable                           | Purpose                                                          | Required                         |
+| ---------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
+| `DATABASE_URL`                     | Neon PostgreSQL connection string (pooled)                       | For database-backed features     |
+| `DATABASE_URL_UNPOOLED`            | Direct connection string of the same database                    | For migrations                   |
+| `TEST_DATABASE_URL`                | Separate database whose data tests may delete                    | For integration tests            |
+| `RESEND_API_KEY`, `EMAIL_FROM`     | Resend key and verified sender for password reset letters        | Password reset in production     |
+| `BLOB_READ_WRITE_TOKEN`            | Vercel Blob token for product photos                             | Photo upload in production       |
+| `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk                         | Local production builds only     |
+| `NEXT_PUBLIC_APP_URL`              | Public address of the site: links in letters, canonical, sitemap | Production, set before the build |
 
 Do not commit `.env.local` or real credentials. Keep `.env.example` limited to variable names and safe example values.
 

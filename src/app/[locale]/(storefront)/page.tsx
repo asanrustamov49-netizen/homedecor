@@ -1,8 +1,10 @@
 import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Photo } from "@/components/shared/photo";
 import { Button } from "@/components/ui/button";
+import { getAlternates } from "@/lib/i18n/alternates";
 import { Link } from "@/lib/i18n/navigation";
 import { listCategories } from "@/modules/catalog/categories";
 import {
@@ -17,6 +19,10 @@ const HERO_PHOTO =
   "https://images.unsplash.com/photo-1615529182904-14819c35db37?fm=jpg&q=80&w=2000&h=1400&fit=crop";
 const STORY_PHOTO =
   "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fm=jpg&q=80&w=1600&h=1000&fit=crop";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: getAlternates(await getLocale(), "") };
+}
 
 async function FeaturedProducts() {
   return <ProductGrid products={await listFeaturedProducts(PRODUCTS_IN_ROW)} />;
