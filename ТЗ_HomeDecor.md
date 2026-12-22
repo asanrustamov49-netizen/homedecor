@@ -210,7 +210,7 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 Названия и описания товаров и категорий хранятся на двух языках (предварительно: `name_ru`, `name_ky`, `description_ru`, `description_ky`); ниже `name` и `description` означают эти пары.
 
 - `categories`: id, name, slug, description, image_url, parent_id, is_active.
-- `products`: id, category_id, name, slug, description, material, width, height, depth, is_active, timestamps.
+- `products`: id, category_id, name, slug, description, material, width_cm, height_cm, depth_cm, is_featured (рекомендуемый), is_active, timestamps, search_text (вычисляется базой из названий и описаний).
 - `product_variants`: id, product_id, sku (unique), color, price, compare_at_price, stock_quantity (CHECK >= 0), is_active. У товара всегда есть хотя бы один вариант.
 - `product_images`: id, product_id, variant_id (необязательно), image_url, alt_text, sort_order.
 - `cart_items`: user_id, variant_id, quantity; уникальная пара user/variant.
@@ -235,9 +235,11 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 
 **Поиск и индексы:** unique по slug и sku, индексы по category_id, price, created_at и внешним ключам; поиск начинается с `ILIKE` и `pg_trgm`.
 
+**Материал и цвет:** в БД хранятся коды (`oak`, `green`), их список — в `src/modules/catalog/attributes.ts`, названия — в файлах переводов.
+
 ## 9. Предварительный API
 
-Все пути начинаются с `/api/v1`.
+Все пути начинаются с `/api/v1`. Названия и описания приходят на обоих языках: `{ "ru", "ky" }`. Цены в ответах — в тыйынах, фильтры `priceMin` и `priceMax` — в сомах.
 
 | Область | Endpoints |
 |---|---|
@@ -309,8 +311,8 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 
 ## 14. Открытые продуктовые вопросы
 
-Решено: валюта KGS; языки русский и кыргызский; заказ только после входа; оплата при получении в первой версии; варианты товара и SKU есть с первой версии; язык в адресе (`/ru`, `/ky`) и `next-intl`; драйвер `pg`; тесты на Vitest и Playwright.
+Решено: стартовые категории (диваны и кресла, столы, стулья, хранение, освещение, декор); валюта KGS; языки русский и кыргызский; заказ только после входа; оплата при получении в первой версии; варианты товара и SKU есть с первой версии; язык в адресе (`/ru`, `/ky`) и `next-intl`; драйвер `pg`; тесты на Vitest и Playwright.
 
-До реализации checkout/production определить: регион доставки; способы и стоимость доставки; стартовые категории; storage для изображений; кто готовит кыргызские тексты; email-провайдера; процесс создания admin-аккаунтов.
+До реализации checkout/production определить: регион доставки; способы и стоимость доставки; storage для изображений; кто готовит кыргызские тексты; email-провайдера; процесс создания admin-аккаунтов.
 
 **Главный принцип:** визуальная выразительность не должна мешать удобству, а техническая аккуратность не должна превращаться в ненужную сложность.

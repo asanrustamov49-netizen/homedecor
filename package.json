@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
-    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mts"
+    "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mts",
+    "db:seed": "node --env-file-if-exists=.env.local db/seed.mts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

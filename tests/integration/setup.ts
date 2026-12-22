@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { existsSync } from "node:fs";
 
 if (existsSync(".env.local")) {
@@ -25,3 +26,10 @@ for (const name of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
 }
 
 process.env.DATABASE_URL = testUrl;
+
+// Cache functions work only inside a running Next.js server.
+vi.mock("next/cache", () => ({
+  cacheLife: () => {},
+  cacheTag: () => {},
+  revalidateTag: vi.fn(),
+}));

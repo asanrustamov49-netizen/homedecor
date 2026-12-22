@@ -195,6 +195,8 @@ A typical migration workflow:
 4. Verify the resulting schema and affected application flows.
 5. Commit the migration with the related code changes.
 
+`npm run db:seed` adds the demo catalog to the development database. It skips existing products and refuses to run in production.
+
 Example naming convention:
 
 ```text
