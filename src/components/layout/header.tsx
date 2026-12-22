@@ -26,7 +26,7 @@ export async function Header({ navigation, actions }: HeaderProps) {
       >
         {t("skipToContent")}
       </a>
-      <div className="page-container flex min-h-18 items-center gap-4 lg:gap-8">
+      <div className="page-container flex min-h-18 items-center gap-2 lg:gap-8">
         <Logo />
         <nav aria-label={t("navigation")} className="hidden lg:block">
           <ul className="flex gap-6 text-sm">

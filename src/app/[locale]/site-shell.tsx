@@ -3,7 +3,9 @@ import { Suspense, type ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { AccountLink } from "@/modules/auth/components/account-link";
+import { CartLink } from "@/modules/cart/components/cart-link";
 import { listCategories } from "@/modules/catalog/categories";
+import { FavoritesLink } from "@/modules/favorites/components/favorites-link";
 
 /** Shared frame of the storefront, sign-in and account pages. */
 export async function SiteShell({ children }: { children: ReactNode }) {
@@ -27,9 +29,13 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           ...categoryLinks.slice(0, 4),
         ]}
         actions={
-          <Suspense fallback={<div className="size-11" />}>
-            <AccountLink />
-          </Suspense>
+          <>
+            <FavoritesLink />
+            <Suspense fallback={<div className="size-11" />}>
+              <AccountLink />
+            </Suspense>
+            <CartLink />
+          </>
         }
       />
       <main id="content" tabIndex={-1} className="min-h-[60vh] outline-none">

@@ -6,7 +6,7 @@ export function Logo() {
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-2.5 font-serif text-xl sm:text-2xl"
+      className="flex shrink-0 items-center gap-2 font-serif text-lg sm:gap-2.5 sm:text-2xl"
     >
       <Image
         src="/icons/logo-mark.svg"

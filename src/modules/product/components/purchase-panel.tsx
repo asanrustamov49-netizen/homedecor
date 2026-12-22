@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { COLOR_SWATCHES } from "@/modules/catalog/attributes";
+import { AddToCart } from "@/modules/cart/components/add-to-cart";
+import { MAX_QUANTITY } from "@/modules/cart/schemas";
 import type { Product, ProductVariant } from "../product";
 
 type PurchasePanelProps = { product: Product; selected: ProductVariant };
@@ -78,6 +80,12 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
       <p role="status" className="text-sm">
         {inStock ? t("inStock") : t("outOfStock")}
       </p>
+
+      <AddToCart
+        key={selected.id}
+        variantId={selected.id}
+        maxQuantity={Math.min(selected.stockQuantity, MAX_QUANTITY)}
+      />
     </div>
   );
 }

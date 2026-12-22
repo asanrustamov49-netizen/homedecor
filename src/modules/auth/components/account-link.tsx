@@ -1,8 +1,8 @@
 import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { IconLink } from "@/components/layout/icon-link";
 import { getCurrentUser } from "@/lib/auth/session";
-import { Link } from "@/lib/i18n/navigation";
+import { ViewerSync } from "./viewer-sync";
 
 export async function AccountLink() {
   const [t, user] = await Promise.all([
@@ -11,13 +11,13 @@ export async function AccountLink() {
   ]);
 
   return (
-    <Button asChild variant="ghost" size="icon">
-      <Link
+    <>
+      <ViewerSync isSignedIn={user !== null} />
+      <IconLink
         href={user ? "/account" : "/login"}
-        aria-label={user ? t("account") : t("login")}
-      >
-        <UserRound aria-hidden className="size-5" strokeWidth={1.5} />
-      </Link>
-    </Button>
+        label={user ? t("account") : t("login")}
+        icon={UserRound}
+      />
+    </>
   );
 }

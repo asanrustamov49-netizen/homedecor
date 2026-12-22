@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { api } from "@/lib/http/client";
 import { setFormError } from "@/lib/http/form-error";
+import { mergeGuestData } from "@/modules/cart/merge-guest-data";
 import { loginSchema, registerSchema } from "../schemas";
 
 /** A full page load drops everything the browser rendered for a guest. */
@@ -33,6 +34,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await api.post("/auth/login", values);
+      await mergeGuestData();
       openPage(locale, nextPath);
     } catch (error) {
       setFormError(error, ["email", "password"], setError);
@@ -84,6 +86,7 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await api.post("/auth/register", values);
+      await mergeGuestData();
       openPage(locale, nextPath);
     } catch (error) {
       setFormError(error, ["name", "email", "password"], setError);

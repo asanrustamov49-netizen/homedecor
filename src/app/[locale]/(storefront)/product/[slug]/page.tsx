@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/lib/i18n/navigation";
 import { ProductGrid } from "@/modules/catalog/components/product-grid";
 import { listRelatedProducts } from "@/modules/catalog/products";
+import { FavoriteButton } from "@/modules/favorites/components/favorite-button";
 import { Gallery } from "@/modules/product/components/gallery";
 import {
   PurchasePanel,
@@ -77,7 +78,13 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
         />
         <div className="grid content-start gap-8">
           <div className="grid gap-4">
-            <h1 className="text-3xl lg:text-4xl">{product.name[locale]}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="text-3xl lg:text-4xl">{product.name[locale]}</h1>
+              <FavoriteButton
+                productId={product.id}
+                productName={product.name[locale]}
+              />
+            </div>
             <p className="text-muted-foreground">
               {product.description[locale]}
             </p>

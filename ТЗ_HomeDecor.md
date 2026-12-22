@@ -219,7 +219,7 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 - `cart_items`: user_id, variant_id, quantity; уникальная пара user/variant.
 - `favorites`: user_id, product_id, created_at; уникальная пара user/product.
 - `orders`: id, user_id (обязательно), order_number, status, idempotency_key, customer contact fields, delivery address/method, payment method, subtotal, delivery_cost, total, comment, timestamps; unique (user_id, idempotency_key).
-- `order_items`: id, order_id, variant_id, product_name_snapshot, variant_snapshot, sku_snapshot, unit_price_snapshot, quantity, line_total.
+- `order_items`: id, order_id, variant_id, снимки product_name (на двух языках), color, sku, image_url, unit_price; quantity, line_total.
 - `order_status_history`: order_id, from_status, to_status, changed_by, created_at.
 
 Схема уточняется до миграции. В заказе сохраняется snapshot названия, варианта и цены. Изображения хранятся во внешнем storage, в БД — URL и метаданные.
@@ -249,17 +249,17 @@ Tailwind v4 не рассчитан на Sass: он подключается о�
 | Каталог | `GET /products`, `GET /products/[slug]`, `GET /categories`, `GET /categories/[slug]`, `GET /search?q=` |
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/password/forgot`, `POST /auth/password/reset` |
 | Профиль | `GET`, `PATCH /account/profile` |
-| Корзина | `GET`, `POST /cart`, `PATCH`, `DELETE /cart/[variantId]`, `POST /cart/merge` |
-| Избранное | `GET`, `POST /favorites`, `DELETE /favorites/[productId]` |
+| Корзина | `GET`, `POST /cart`, `PATCH`, `DELETE /cart/[variantId]`, `POST /cart/merge`, `POST /cart/preview` (цены и наличие для гостя, ничего не сохраняет) |
+| Избранное | `GET`, `POST /favorites`, `DELETE /favorites/[productId]`, `POST /favorites/preview` (для гостя) |
 | Заказы | `POST`, `GET /orders`, `GET /orders/[id]` |
 | Админ: товары | `GET`, `POST /admin/products`, `PATCH`, `DELETE /admin/products/[id]` (архивирование) |
 | Админ: категории | `GET`, `POST /admin/categories`, `PATCH`, `DELETE /admin/categories/[id]` |
-| Админ: фото | `POST /admin/products/[id]/images`, `DELETE /admin/images/[id]` |
+| Админ: фото | `POST /admin/products/[id]/images`, `PATCH` (порядок) того же адреса, `PATCH` (вариант), `DELETE /admin/images/[id]` |
 | Админ: заказы | `GET /admin/orders`, `GET /admin/orders/[id]`, `PATCH /admin/orders/[id]/status` |
 
 - Ошибка: `{ "error": { "code", "message", "fields"? } }`.
 - Списки: `?page=&limit=` с ограниченным `limit`; ответ `{ items, page, limit, total }`.
-- `POST /orders` требует заголовок `Idempotency-Key`; повтор с тем же ключом возвращает уже созданный заказ.
+- `POST /orders` требует заголовок `Idempotency-Key`; повтор с тем же ключом возвращает уже созданный заказ. Поле `expectedTotal` — сумма в тыйынах, которую видел покупатель: при отличии ответ 409 `price_changed`, при нехватке товара 409 `out_of_stock`.
 - Для каждого endpoint определить схему входных данных, ответ, ошибки, права и тесты. Не возвращать `password_hash` и секреты.
 
 ## 10. Нефункциональные требования

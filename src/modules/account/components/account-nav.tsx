@@ -6,8 +6,16 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 
 const LINKS = [
   { href: "/account", label: "overview" },
+  { href: "/account/orders", label: "orders" },
   { href: "/account/profile", label: "profile" },
 ] as const;
+
+function isCurrent(pathname: string, href: string) {
+  return (
+    pathname === href ||
+    (href !== "/account" && pathname.startsWith(`${href}/`))
+  );
+}
 
 export function AccountNav() {
   const t = useTranslations("Account");
@@ -20,10 +28,10 @@ export function AccountNav() {
           <li key={href}>
             <Link
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={isCurrent(pathname, href) ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center rounded-sm px-4 text-sm whitespace-nowrap",
-                pathname === href
+                isCurrent(pathname, href)
                   ? "bg-primary text-primary-foreground"
                   : "hover:bg-accent",
               )}

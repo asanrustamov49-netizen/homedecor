@@ -1,21 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { PASSWORD, register, uniqueEmail } from "./helpers";
 
-const PASSWORD = "correct horse";
 const MAILBOX = "node_modules/.cache/homedecor-mail";
-
-function uniqueEmail() {
-  return `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-}
-
-async function register(page: Page, email: string, from = "/ru/register") {
-  await page.goto(from);
-  await page.getByLabel("Имя").fill("Айбек");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Пароль", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Создать аккаунт" }).click();
-}
 
 async function findResetLink(email: string) {
   for (const file of (await readdir(MAILBOX)).reverse()) {

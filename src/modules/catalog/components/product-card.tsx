@@ -1,17 +1,16 @@
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { Photo } from "@/components/shared/photo";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
+import { FavoriteButton } from "@/modules/favorites/components/favorite-button";
 import type { ProductCard as ProductCardData } from "../products";
 
 type ProductCardProps = {
   product: ProductCardData;
   preload?: boolean;
-  action?: ReactNode;
 };
 
-export function ProductCard({ product, preload, action }: ProductCardProps) {
+export function ProductCard({ product, preload }: ProductCardProps) {
   const t = useTranslations("Product");
   const locale = useLocale();
   const price = formatPrice(product.price);
@@ -43,7 +42,11 @@ export function ProductCard({ product, preload, action }: ProductCardProps) {
           <p className="text-sm text-muted-foreground">{t("outOfStock")}</p>
         )}
       </div>
-      {action && <div className="absolute top-2 right-2">{action}</div>}
+      <FavoriteButton
+        productId={product.id}
+        productName={product.name[locale]}
+        className="absolute top-2 right-2"
+      />
     </article>
   );
 }
