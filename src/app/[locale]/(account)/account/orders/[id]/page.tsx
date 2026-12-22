@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Notice } from "@/components/ui/notice";
 import { requirePageUser } from "@/lib/auth/access";
-import { AppError } from "@/lib/http/app-error";
+import { orNotFound } from "@/lib/http/page-errors";
 import { parseId } from "@/lib/http/params";
 import { Link } from "@/lib/i18n/navigation";
 import { OrderDetails } from "@/modules/orders/components/order-details";
@@ -15,17 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("order"), robots: { index: false } };
 }
 
-async function findOrder(id: string, userId: number) {
-  try {
-    return await getOrder(parseId(id), { userId });
-  } catch (error) {
-    if (error instanceof AppError && error.status === 404) {
-      notFound();
-    }
-    throw error;
-  }
-}
-
 export default async function OrderPage({
   params,
   searchParams,
@@ -35,7 +23,7 @@ export default async function OrderPage({
   const [t, format, order] = await Promise.all([
     getTranslations("Orders"),
     getFormatter(),
-    findOrder(id, user.id),
+    orNotFound(async () => getOrder(parseId(id), { userId: user.id })),
   ]);
 
   return (

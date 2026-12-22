@@ -10,3 +10,18 @@ export function formatPrice(tyiyn: number): string {
 
   return `${grouped}${fraction}${NO_BREAK_SPACE}сом`;
 }
+
+/** Reads a price typed by a person: "12 500,50" is 1 250 050 tyiyn. */
+export function parsePrice(text: string): number | null {
+  const match = /^(\d{1,10})(?:[.,](\d{1,2}))?$/.exec(text.replace(/\s/g, ""));
+  return match
+    ? Number(match[1]) * TYIYN_IN_SOM + Number((match[2] ?? "").padEnd(2, "0"))
+    : null;
+}
+
+/** The opposite of parsePrice, for form fields. */
+export function toPriceInput(tyiyn: number): string {
+  const rest = tyiyn % TYIYN_IN_SOM;
+  const soms = String(Math.floor(tyiyn / TYIYN_IN_SOM));
+  return rest > 0 ? `${soms},${String(rest).padStart(2, "0")}` : soms;
+}

@@ -1,0 +1,39 @@
+import { getFormatter } from "next-intl/server";
+import { requirePageAdmin } from "@/lib/auth/access";
+import { orNotFound } from "@/lib/http/page-errors";
+import { parseId } from "@/lib/http/params";
+import { OrderDetails } from "@/modules/orders/components/order-details";
+import { OrderStatus } from "@/modules/orders/components/order-status";
+import { StatusActions } from "@/modules/orders/components/status-actions";
+import { getOrder } from "@/modules/orders/orders";
+
+export default async function AdminOrderPage({
+  params,
+}: PageProps<"/[locale]/admin/orders/[id]">) {
+  const { id } = await params;
+  await requirePageAdmin(`/admin/orders/${id}`);
+  const [format, order] = await Promise.all([
+    getFormatter(),
+    orNotFound(async () => getOrder(parseId(id))),
+  ]);
+
+  return (
+    <div className="grid max-w-4xl gap-8">
+      <div>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="text-4xl">{order.orderNumber}</h1>
+          <OrderStatus status={order.status} />
+        </div>
+        <p className="mt-2 text-muted-foreground">
+          {format.dateTime(new Date(order.createdAt), {
+            dateStyle: "long",
+            timeStyle: "short",
+          })}
+          , {order.email}
+        </p>
+      </div>
+      <StatusActions orderId={order.id} status={order.status} />
+      <OrderDetails order={order} />
+    </div>
+  );
+}

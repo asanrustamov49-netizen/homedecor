@@ -4,6 +4,7 @@ import { readJson, routeHandler } from "@/lib/http/route-handler";
 import { productInputSchema } from "@/modules/product/admin-schemas";
 import {
   archiveProduct,
+  getEditableProduct,
   updateProduct,
 } from "@/modules/product/manage-products";
 
@@ -13,7 +14,8 @@ export const PATCH = routeHandler<Context>(async (request, { params }) => {
   await requireAdmin();
   const id = parseId((await params).id);
   const input = await readJson(request, productInputSchema);
-  return Response.json(await updateProduct(id, input));
+  await updateProduct(id, input);
+  return Response.json(await getEditableProduct(id));
 });
 
 export const DELETE = routeHandler<Context>(async (_request, { params }) => {

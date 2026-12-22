@@ -9,7 +9,10 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-const NEXT_STATUSES: Record<OrderStatus, readonly OrderStatus[]> = {
+/** Nothing goes back to "pending". */
+type NextStatus = Exclude<OrderStatus, "pending">;
+
+const NEXT_STATUSES: Record<OrderStatus, readonly NextStatus[]> = {
   pending: ["confirmed", "cancelled"],
   confirmed: ["processing", "cancelled"],
   processing: ["shipped", "cancelled"],
@@ -18,6 +21,6 @@ const NEXT_STATUSES: Record<OrderStatus, readonly OrderStatus[]> = {
   cancelled: [],
 };
 
-export function getNextStatuses(status: OrderStatus): readonly OrderStatus[] {
+export function getNextStatuses(status: OrderStatus): readonly NextStatus[] {
   return NEXT_STATUSES[status];
 }

@@ -97,6 +97,8 @@ function CheckoutFields({
         { ...values, expectedTotal: total },
         { headers: { "Idempotency-Key": idempotencyKey } },
       );
+      // A full page load also refreshes the cart in the header.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`/${locale}/account/orders/${order.id}?created=1`);
     } catch (error) {
       setFormError(error, [...FIELDS], setError);

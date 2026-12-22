@@ -21,7 +21,7 @@ export async function changeOrderStatus(
     if (!fromStatus) {
       throw new AppError("not_found", 404, "Заказ не найден");
     }
-    if (!getNextStatuses(fromStatus).includes(toStatus)) {
+    if (!getNextStatuses(fromStatus).some((status) => status === toStatus)) {
       throw new AppError(
         "invalid_status",
         409,
