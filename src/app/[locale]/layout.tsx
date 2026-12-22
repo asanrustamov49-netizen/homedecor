@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Geist, Lora } from "next/font/google";
+import { siteConfig } from "@/config/site";
+import { routing } from "@/lib/i18n/routing";
+import "@/styles/tailwind.css";
+import "../globals.scss";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+});
+
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+});
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: { default: t("title"), template: `%s — ${siteConfig.name}` },
+    description: t("description"),
+    icons: { icon: "/icons/logo-mark.svg" },
+  };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = await getLocale();
+
+  return (
+    <html lang={locale} className={`${geistSans.variable} ${lora.variable}`}>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

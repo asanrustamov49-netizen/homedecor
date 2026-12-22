@@ -31,5 +31,6 @@ process.env.DATABASE_URL = testUrl;
 vi.mock("next/cache", () => ({
   cacheLife: () => {},
   cacheTag: () => {},
+  io: async () => {},
   revalidateTag: vi.fn(),
 }));

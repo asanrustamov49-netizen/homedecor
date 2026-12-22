@@ -1,4 +1,4 @@
 export const siteConfig = {
   name: "HomeDecor",
-  description: "Интернет-магазин мебели и предметов интерьера.",
-};
+  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+} as const;

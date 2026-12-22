@@ -1,0 +1,83 @@
+import { cn } from "cn";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/lib/i18n/navigation";
+import { formatPrice } from "@/lib/utils/price";
+import { COLOR_SWATCHES } from "@/modules/catalog/attributes";
+import type { Product, ProductVariant } from "../product";
+
+type PurchasePanelProps = { product: Product; selected: ProductVariant };
+
+export function selectVariant(
+  variants: ProductVariant[],
+  requestedId: string | string[] | undefined,
+): ProductVariant {
+  return (
+    variants.find((variant) => String(variant.id) === requestedId) ??
+    variants.find((variant) => variant.stockQuantity > 0) ??
+    variants[0]
+  );
+}
+
+export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
+  const [t, colorName] = await Promise.all([
+    getTranslations("Product"),
+    getTranslations("Colors"),
+  ]);
+  const inStock = selected.stockQuantity > 0;
+
+  return (
+    <div className="grid gap-6">
+      <p className="flex flex-wrap items-baseline gap-3 text-2xl tabular-nums">
+        {formatPrice(selected.price)}
+        {selected.compareAtPrice !== null && (
+          <s className="text-base text-muted-foreground">
+            <span className="sr-only">{t("oldPrice")} </span>
+            {formatPrice(selected.compareAtPrice)}
+          </s>
+        )}
+      </p>
+
+      <div>
+        <p className="mb-3 text-sm">
+          <span className="text-muted-foreground">{t("color")}: </span>
+          {colorName(selected.color)}
+        </p>
+        {product.variants.length > 1 && (
+          <ul className="flex flex-wrap gap-2">
+            {product.variants.map((variant) => (
+              <li key={variant.id}>
+                <Link
+                  href={`/product/${product.slug}?variant=${variant.id}`}
+                  replace
+                  scroll={false}
+                  aria-current={variant.id === selected.id ? "true" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-2 rounded-sm border px-3 text-sm",
+                    variant.id === selected.id
+                      ? "border-primary bg-card"
+                      : "border-border hover:border-input",
+                    variant.stockQuantity === 0 && "text-muted-foreground",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="size-4 rounded-full border border-input"
+                    style={{ backgroundColor: COLOR_SWATCHES[variant.color] }}
+                  />
+                  {colorName(variant.color)}
+                  {variant.stockQuantity === 0 && (
+                    <span className="sr-only">({t("outOfStock")})</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <p role="status" className="text-sm">
+        {inStock ? t("inStock") : t("outOfStock")}
+      </p>
+    </div>
+  );
+}

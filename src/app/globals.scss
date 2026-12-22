@@ -1,37 +1,44 @@
-// Element resets live in a cascade layer so utility classes can override them.
 @layer base {
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
   body {
     font-family: var(--font-geist-sans), sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
-  a {
-    text-decoration: none;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-lora), Georgia, serif;
+    font-weight: 400;
+    text-wrap: balance;
   }
 
-  button,
-  input {
-    font-family: inherit;
-  }
-
-  button {
-    border: none;
+  button:not(:disabled),
+  summary {
     cursor: pointer;
   }
 
-  input {
-    border: none;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
 .page-container {
-  max-width: 1240px;
+  max-width: 1360px;
   width: 100%;
   margin-inline: auto;
-  padding: 0 20px;
+  padding-inline: 20px;
+
+  @media (min-width: 1024px) {
+    padding-inline: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

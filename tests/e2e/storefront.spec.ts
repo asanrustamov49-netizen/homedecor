@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+
+test("a guest goes from the home page to a product", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/ru$/);
+  await page.getByRole("link", { name: "Смотреть каталог" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Каталог");
+
+  await page.getByRole("checkbox", { name: "Бархат" }).check();
+  await expect(page).toHaveURL(/material=velvet/);
+  await page.getByLabel("Сортировка").selectOption("price_asc");
+  await expect(page).toHaveURL(/sort=price_asc/);
+  await expect(page).toHaveURL(/material=velvet/);
+
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Бархат" })).toBeChecked();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/sort=price_asc/);
+  await expect(page.getByLabel("Сортировка")).toHaveValue("featured");
+
+  await page.getByRole("link", { name: "Диван «Арашан»" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Диван «Арашан»",
+  );
+});
+
+test("the language switcher keeps the page and its filters", async ({
+  page,
+}) => {
+  await page.goto("/ru/catalog?color=green");
+  await page.getByRole("link", { name: "Кыргызча" }).click();
+  await expect(page).toHaveURL(/\/ky\/catalog\?color=green$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ky");
+  await expect(page.getByRole("checkbox", { name: "Жашыл" })).toBeChecked();
+});
+
+test("changing a filter returns to the first page", async ({ page }) => {
+  await page.goto("/ru/catalog?page=2");
+  await expect(page.getByText("2 из 3")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Только в наличии" }).check();
+  await expect(page).toHaveURL(/inStock=1/);
+  await expect(page).not.toHaveURL(/page=/);
+});
+
+test("choosing a variant changes the address and survives a reload", async ({
+  page,
+}) => {
+  await page.goto("/ru/product/pendant-tash-rabat");
+  await page.getByRole("link", { name: "Чёрный" }).click();
+  await expect(page).toHaveURL(/variant=\d+/);
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Чёрный" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+test("search explains an empty result", async ({ page }) => {
+  await page.goto("/ru");
+  await page.getByRole("searchbox").fill("трактор");
+  await page.getByRole("searchbox").press("Enter");
+  await expect(page.getByText("Ничего не нашлось")).toBeVisible();
+});
+
+test("an unknown address shows a translated 404 page", async ({ page }) => {
+  const response = await page.goto("/ky/nothing-here");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText("Барак табылган жок")).toBeVisible();
+  await expect(page.getByRole("banner")).toBeVisible();
+});
+
+test("the phone menu opens, navigates and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/ru");
+  await page.getByRole("button", { name: "Открыть меню" }).click();
+  const menu = page.getByRole("dialog");
+  await menu.getByRole("link", { name: "Стулья" }).click();
+  await expect(page).toHaveURL(/\/catalog\/chairs$/);
+  await expect(menu).toBeHidden();
+});

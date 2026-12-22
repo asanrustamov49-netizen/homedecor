@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getCategoryBySlug } from "@/modules/catalog/categories";
+import {
+  CatalogResults,
+  CatalogResultsSkeleton,
+} from "@/modules/catalog/components/catalog-results";
+import { CategoryNav } from "@/modules/catalog/components/category-nav";
+
+type CategoryPageProps = PageProps<"/[locale]/catalog/[slug]">;
+
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getLocale()]);
+  const category = await getCategoryBySlug(slug);
+
+  return category
+    ? {
+        title: category.name[locale],
+        description: category.description[locale],
+      }
+    : {};
+}
+
+async function CategoryContent({ params, searchParams }: CategoryPageProps) {
+  const [{ slug }, locale] = await Promise.all([params, getLocale()]);
+  const category = await getCategoryBySlug(slug);
+
+  if (!category) {
+    notFound();
+  }
+
+  return (
+    <>
+      <h1 className="text-4xl lg:text-5xl">{category.name[locale]}</h1>
+      <p className="mt-3 max-w-xl text-muted-foreground">
+        {category.description[locale]}
+      </p>
+      <CategoryNav current={slug} />
+      <Suspense fallback={<CatalogResultsSkeleton />}>
+        <CatalogResults
+          basePath={`/catalog/${slug}`}
+          category={slug}
+          searchParams={searchParams}
+        />
+      </Suspense>
+    </>
+  );
+}
+
+export default function CategoryPage(props: CategoryPageProps) {
+  return (
+    <div className="page-container py-10 lg:py-14">
+      <Suspense fallback={<CatalogResultsSkeleton />}>
+        <CategoryContent {...props} />
+      </Suspense>
+    </div>
+  );
+}

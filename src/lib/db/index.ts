@@ -1,5 +1,6 @@
 import "server-only";
 import { attachDatabasePool } from "@vercel/functions";
+import { io } from "next/cache";
 import { Pool, types, type PoolClient, type QueryResultRow } from "pg";
 import { getServerEnv } from "@/lib/env/server";
 import { parseBigInt } from "./parse-bigint";
@@ -38,6 +39,8 @@ export async function query<Row extends QueryResultRow>(
   text: string,
   params: unknown[] = [],
 ): Promise<Row[]> {
+  // Opening a connection uses random values, which must not run in a prerender.
+  await io();
   const result = await getPool().query<Row>(text, params);
   return result.rows;
 }
@@ -45,6 +48,7 @@ export async function query<Row extends QueryResultRow>(
 export async function withTransaction<Result>(
   callback: (client: PoolClient) => Promise<Result>,
 ): Promise<Result> {
+  await io();
   const client = await getPool().connect();
   let brokenConnection: Error | undefined;
 

@@ -3,6 +3,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -22,11 +23,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
 }
 
 @layer base {
