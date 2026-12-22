@@ -14,7 +14,7 @@ HomeDecor — современный интернет-магазин мебел�
 
 ## 2. Роли
 
-- **Гость:** главная, каталог, поиск, фильтры, карточка товара, корзина, начало checkout, регистрация/вход.
+- **Гость:** главная, каталог, поиск, фильтры, карточка товара, корзина, начало checkout, регистрация/вход. Оформить заказ можно только после входа.
 - **Покупатель:** профиль, избранное, оформление заказа, история и статусы собственных заказов.
 - **Администратор:** управление товарами, категориями, изображениями, заказами и их статусами. Все права проверяются на сервере.
 
@@ -134,90 +134,101 @@ Browser
 
 Использовать modular monolith. Не создавать микросервисы. Server Components — по умолчанию; Client Components — только для интерактивности. Доступ к БД — только на сервере.
 
-### Предлагаемая структура
+### Структура
+
+Это единственное дерево проекта в отслеживаемой документации. Миграции лежат в `db/migrations`.
 
 ```text
-HomeDecor/
+src/
+├── app/            # (storefront)/, (auth)/, (account)/, admin/, api/v1/
+├── modules/        # catalog, product, cart, favorites, orders, auth, account, admin
+├── components/     # ui/, layout/, shared/
+├── lib/            # db/, auth/, http/, env/, utils/
+├── config/
+└── styles/
+db/
 ├── migrations/
-├── public/
-├── src/
-│   ├── app/
-│   │   ├── (store)/
-│   │   ├── (auth)/
-│   │   ├── account/
-│   │   ├── admin/
-│   │   └── api/
-│   ├── components/
-│   │   ├── ui/
-│   │   ├── layout/
-│   │   └── shared/
-│   ├── modules/
-│   │   ├── products/
-│   │   ├── categories/
-│   │   ├── cart/
-│   │   ├── favorites/
-│   │   ├── orders/
-│   │   └── auth/
-│   ├── lib/
-│   │   ├── db/
-│   │   ├── auth/
-│   │   └── validations/
-│   ├── hooks/
-│   ├── providers/
-│   └── types/
-├── .env.example
-├── AGENTS.md
-├── CLAUDE.md
-└── README.md
+└── seeds/
+tests/              # integration/, e2e/
 ```
 
-Это ориентир, не требование создать всё заранее. Добавлять структуру по мере появления реальной функциональности.
+Это ориентир: каталоги добавляются вместе с реальной функциональностью. Сейчас главная лежит в группе `(home)`.
+
+| Модуль | Чем владеет |
+|---|---|
+| `catalog` | списки товаров, категории, поиск, фильтры, сортировка |
+| `product` | страница товара, варианты, галерея |
+| `cart` | корзина и слияние гостевой корзины |
+| `favorites` | избранное |
+| `orders` | checkout, заказы, статусы, списание и возврат остатков |
+| `auth` | регистрация, сессии, роли |
+| `account` | профиль и кабинет поверх `auth` и `orders` |
+| `admin` | админский интерфейс; бизнес-правила остаются в `catalog`, `product`, `orders` |
+
+### Путь данных
+
+- Server Components вызывают серверные функции модуля напрямую, не через собственный HTTP API.
+- Изменения и клиентские запросы идут через Route Handlers `/api/v1`. Server Actions в первой версии не используются.
+- TanStack Query и Axios — серверные данные на клиенте. Zustand — только гостевые корзина и избранное и состояние UI. React Hook Form и Zod — формы; сервер повторно проверяет ту же Zod-схему.
+
+### Кеширование
+
+`cacheComponents` включён. Описания, категории и изображения можно кешировать через `use cache` с `cacheTag`. Цены, остатки, корзина, заказы и сессия не кешируются и читаются внутри `<Suspense>`. После изменения каталога Route Handler вызывает `revalidateTag(tag, { expire: 0 })`.
+
+### Стили
+
+Tailwind v4 не рассчитан на Sass: он подключается отдельным `.css`-файлом, SCSS Modules живут отдельно. Дизайн-токены объявляются один раз как CSS-переменные в `src/styles`. Глобальные сбросы держатся в `@layer base`.
 
 ## 8. Предварительная модель данных
 
 - `users`: id, name, email, phone, password_hash, role, created_at, updated_at.
 - `categories`: id, name, slug, description, image_url, parent_id, is_active.
-- `products`: id, category_id, name, slug, description, price, compare_at_price, sku, material, color, width, height, depth, stock_quantity, is_active, timestamps.
-- `product_images`: id, product_id, image_url, alt_text, sort_order.
+- `products`: id, category_id, name, slug, description, material, width, height, depth, is_active, timestamps.
+- `product_variants`: id, product_id, sku (unique), color, price, compare_at_price, stock_quantity (CHECK >= 0), is_active. У товара всегда есть хотя бы один вариант.
+- `product_images`: id, product_id, variant_id (необязательно), image_url, alt_text, sort_order.
+- `cart_items`: user_id, variant_id, quantity; уникальная пара user/variant.
 - `favorites`: user_id, product_id, created_at; уникальная пара user/product.
-- `orders`: id, user_id, order_number, status, customer contact fields, delivery address/method, payment method, subtotal, delivery_cost, total, comment, timestamps.
-- `order_items`: id, order_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, line_total.
+- `orders`: id, user_id (обязательно), order_number, status, idempotency_key, customer contact fields, delivery address/method, payment method, subtotal, delivery_cost, total, comment, timestamps; unique (user_id, idempotency_key).
+- `order_items`: id, order_id, variant_id, product_name_snapshot, variant_snapshot, sku_snapshot, unit_price_snapshot, quantity, line_total.
+- `order_status_history`: order_id, from_status, to_status, changed_by, created_at.
 
-Схема предварительная и уточняется до миграции. В заказе сохранять snapshot названия и цены, чтобы история не менялась после редактирования каталога. Денежные значения хранить в точном числовом формате, не float. Изображения хранить во внешнем storage, а в БД — URL и метаданные.
+Схема уточняется до миграции. В заказе сохраняется snapshot названия, варианта и цены. Изображения хранятся во внешнем storage, в БД — URL и метаданные.
+
+**Деньги:** валюта KGS; все суммы — целые числа в тыйынах (`bigint`), не float.
+
+**Остатки:** списываются при создании заказа в той же транзакции условным `UPDATE ... WHERE stock_quantity >= quantity`, варианты обновляются в порядке id. Если не хватает хотя бы одной позиции, транзакция откатывается (409). При переходе в `cancelled` остаток возвращается один раз.
+
+**Переходы статусов (предварительно):** `pending → confirmed → processing → shipped → delivered`; отмена возможна из `pending`, `confirmed`, `processing`.
+
+**Цена и наличие в каталоге (предварительно):** карточка, фильтр и сортировка берут минимальную цену активных вариантов; товар в наличии, если есть хотя бы один вариант с остатком.
+
+**Серверная корзина (предварительно):** `cart_items` и endpoints `/cart` нужны для корзины вошедшего покупателя на разных устройствах.
+
+**Вход гостя:** гостевая корзина добавляется к серверной (количества складываются, не больше остатка), избранное объединяется.
+
+**Поиск и индексы:** unique по slug и sku, индексы по category_id, price, created_at и внешним ключам; поиск начинается с `ILIKE` и `pg_trgm`.
 
 ## 9. Предварительный API
 
-Public:
-- `GET /api/products`
-- `GET /api/products/[slug]`
-- `GET /api/categories`
-- `GET /api/categories/[slug]`
-- `GET /api/search?q=...`
+Все пути начинаются с `/api/v1`.
 
-Auth:
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `POST /api/auth/logout`
-- `GET /api/auth/me`
+| Область | Endpoints |
+|---|---|
+| Каталог | `GET /products`, `GET /products/[slug]`, `GET /categories`, `GET /categories/[slug]`, `GET /search?q=` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Профиль | `GET`, `PATCH /account/profile` |
+| Корзина | `GET`, `POST /cart`, `PATCH`, `DELETE /cart/[variantId]`, `POST /cart/merge` |
+| Избранное | `GET`, `POST /favorites`, `DELETE /favorites/[productId]` |
+| Заказы | `POST`, `GET /orders`, `GET /orders/[id]` |
+| Админ: товары | `GET`, `POST /admin/products`, `PATCH`, `DELETE /admin/products/[id]` (архивирование) |
+| Админ: категории | `GET`, `POST /admin/categories`, `PATCH`, `DELETE /admin/categories/[id]` |
+| Админ: фото | `POST /admin/products/[id]/images`, `DELETE /admin/images/[id]` |
+| Админ: заказы | `GET /admin/orders`, `GET /admin/orders/[id]`, `PATCH /admin/orders/[id]/status` |
 
-Favorites:
-- `GET /api/favorites`
-- `POST /api/favorites`
-- `DELETE /api/favorites/[productId]`
-
-Orders:
-- `POST /api/orders`
-- `GET /api/orders`
-- `GET /api/orders/[id]`
-
-Admin:
-- `POST /api/admin/products`
-- `PATCH /api/admin/products/[id]`
-- `DELETE /api/admin/products/[id]` (архивирование предпочтительнее физического удаления)
-- `GET /api/admin/orders`
-- `PATCH /api/admin/orders/[id]/status`
-
-Для каждого endpoint определить схему входных данных, ответ, ошибки, права и тесты. Не возвращать `password_hash` и внутренние секреты.
+- Ошибка: `{ "error": { "code", "message", "fields"? } }`.
+- Списки: `?page=&limit=` с ограниченным `limit`; ответ `{ items, page, limit, total }`.
+- `POST /orders` требует заголовок `Idempotency-Key`; повтор с тем же ключом возвращает уже созданный заказ.
+- Для каждого endpoint определить схему входных данных, ответ, ошибки, права и тесты. Не возвращать `password_hash` и секреты.
 
 ## 10. Нефункциональные требования
 
@@ -227,10 +238,12 @@ Admin:
 - Безопасность: серверная валидация, параметризованный SQL, серверная проверка ролей, безопасные cookies, отсутствие секретов в Git и production-логах.
 - Надёжность: обработка ошибок, повторных запросов и некорректных состояний.
 
+**Требования к auth** (предварительно; библиотека выбирается до этапа 4): cookie `HttpOnly`, `Secure`, `SameSite=Lax`; отзыв сессии на сервере; проверка `Origin` против CSRF; ограничение попыток входа с хранением вне памяти процесса; сброс пароля (нужен email-провайдер). Первый администратор назначается вручную скриптом или SQL, публичного пути нет.
+
 ## 11. Этапы
 
 0. **Уточнение продукта:** валюта, география, доставка, оплата, категории, moodboard.
-1. **Фундамент:** Next.js, TypeScript, Sass, Tailwind, shadcn, lint, Neon, первая SQL-миграция.
+1. **Фундамент:** Next.js, TypeScript, Sass, Tailwind, shadcn, lint, typecheck, Neon и выбор драйвера, скрипт миграций с таблицей `schema_migrations`, первая SQL-миграция, test runner и CI.
 2. **Дизайн и публичный UI:** токены, layout, главная, каталог, товар, responsive.
 3. **Каталог и БД:** товары, категории, поиск, фильтры, сортировка.
 4. **Покупательский сценарий:** auth, корзина, избранное, checkout, заказы.
@@ -270,6 +283,8 @@ Admin:
 
 ## 14. Открытые продуктовые вопросы
 
-До реализации checkout/production определить: валюту; регион доставки; способы и стоимость доставки; оплату; гостевые заказы; стартовые категории; варианты товара/SKU; storage для изображений; необходимость нескольких языков; процесс создания admin-аккаунтов.
+Решено: валюта KGS; заказ только после входа; варианты товара и SKU есть с первой версии.
+
+До реализации checkout/production определить: регион доставки; способы и стоимость доставки; оплату; стартовые категории; storage для изображений; необходимость нескольких языков; email-провайдера; процесс создания admin-аккаунтов.
 
 **Главный принцип:** визуальная выразительность не должна мешать удобству, а техническая аккуратность не должна превращаться в ненужную сложность.

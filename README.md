@@ -109,32 +109,9 @@ flowchart TD
 - Keep schema changes in versioned SQL migrations.
 - Avoid introducing infrastructure or abstractions before the product needs them.
 
-### Planned domain boundaries
+### Project structure
 
-```text
-src/
-├── app/                 # routes, layouts and route handlers
-├── components/          # shared UI and layout components
-├── modules/
-│   ├── products/        # product queries and product-related logic
-│   ├── categories/      # category domain
-│   ├── cart/            # cart workflows
-│   ├── favorites/       # saved products
-│   ├── orders/          # checkout and order lifecycle
-│   └── auth/            # authentication-related logic
-├── lib/
-│   ├── db/              # database connection and shared DB utilities
-│   ├── auth/            # session and authorization utilities
-│   └── validations/     # reusable validation schemas
-├── hooks/               # reusable client hooks
-├── providers/           # application providers
-└── types/               # shared TypeScript types
-
-migrations/              # versioned SQL migrations
-public/                  # static assets
-```
-
-This is a target structure, not a requirement to create every directory in advance. The actual repository structure takes precedence.
+The single source for the target structure, module ownership, data flow and caching rules is section 7 of [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md). SQL migrations live in `db/migrations/`. The actual repository structure takes precedence.
 
 ## Getting started
 
@@ -207,7 +184,7 @@ The project uses SQL migrations rather than relying on schema changes made manua
 
 A typical migration workflow:
 
-1. Create a new, sequentially named SQL migration in `migrations/`.
+1. Create a new, sequentially named SQL migration in `db/migrations/`.
 2. Review constraints, indexes, defaults, and relationships.
 3. Apply the migration to the intended development database.
 4. Verify the resulting schema and affected application flows.
@@ -216,7 +193,7 @@ A typical migration workflow:
 Example naming convention:
 
 ```text
-migrations/
+db/migrations/
 ├── 001_create_users.sql
 ├── 002_create_categories.sql
 ├── 003_create_products.sql
@@ -274,6 +251,8 @@ npm run typecheck
 npm run build
 ```
 
+`typecheck` generates the Next.js route types first.
+
 If a script is not configured, do not assume it exists. Add or document it as a separate project decision.
 
 For UI changes, also verify:
@@ -319,21 +298,21 @@ Do not put production secrets in GitHub source files. Preview and production env
 | File                                   | Purpose                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------- |
 | [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md) | Product requirements, design direction, domain behavior and acceptance criteria |
-| [`AGENTS.md`](./AGENTS.md)             | Shared engineering rules for AI agents and contributors                         |
-| [`CLAUDE.md`](./CLAUDE.md)             | Claude Code workflow and project-specific guidance                              |
+| `AGENTS.md`                            | Engineering rules for AI agents (local file, not in the repository)             |
+| `CLAUDE.md`                            | Claude Code workflow (local file, not in the repository)                        |
 | `README.md`                            | Project overview, setup and development conventions                             |
 
 ## Scope and decisions
 
 Some product and infrastructure choices remain intentionally open until the relevant implementation stage:
 
-- currency and delivery geography;
+- delivery geography;
 - delivery pricing and available payment methods;
-- guest checkout policy;
-- product variants and SKU strategy;
-- image storage provider;
+- image storage and email providers;
 - final authentication implementation;
 - final database driver configuration for the deployment runtime.
+
+Decided: prices are in KGS, orders require a signed-in customer, and product variants (SKU) are part of the first version.
 
 These decisions should be made before implementing the features that depend on them, rather than guessed early.
 

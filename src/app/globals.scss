@@ -1,38 +1,32 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: sans-serif;
-}
+// Element resets live in a cascade layer so utility classes can override them.
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-a {
-  text-decoration: none;
-}
+  body {
+    font-family: var(--font-geist-sans), sans-serif;
+  }
 
-body {
-}
+  a {
+    text-decoration: none;
+  }
 
-h1 {
-}
-h2 {
-}
-h3 {
-}
-h4 {
-}
-h5 {
-}
-h6 {
-}
+  button,
+  input {
+    font-family: inherit;
+  }
 
-button {
-  border: none;
-  cursor: pointer;
-}
+  button {
+    border: none;
+    cursor: pointer;
+  }
 
-input {
-  border: none;
-  outline: none;
+  input {
+    border: none;
+  }
 }
 
 .container {
