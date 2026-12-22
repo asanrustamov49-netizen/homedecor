@@ -41,9 +41,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <main id="content" tabIndex={-1} className="min-h-[60vh] outline-none">
         {children}
       </main>
-      <Footer
-        columns={[{ title: t("catalog"), items: categoryLinks }]}
-      />
+      <Footer columns={[{ title: t("catalog"), items: categoryLinks }]} />
     </>
   );
 }

@@ -106,7 +106,9 @@ function buildConditions(filters: CatalogFilters) {
     )`);
   }
   if (filters.q) {
-    conditions.push(`p.search_text ILIKE ${bind(`%${escapeLike(filters.q)}%`)}`);
+    conditions.push(
+      `p.search_text ILIKE ${bind(`%${escapeLike(filters.q)}%`)}`,
+    );
   }
   if (filters.priceMin !== undefined) {
     conditions.push(`offer.min_price >= ${bind(filters.priceMin)}`);

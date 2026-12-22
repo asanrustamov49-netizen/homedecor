@@ -11,6 +11,8 @@ const serverEnvSchema = z.object({
   EMAIL_TRANSPORT: optional(z.literal("local")),
   RESEND_API_KEY: optional(z.string()),
   EMAIL_FROM: optional(z.string()),
+  IMAGE_STORAGE: optional(z.literal("local")),
+  BLOB_READ_WRITE_TOKEN: optional(z.string()),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

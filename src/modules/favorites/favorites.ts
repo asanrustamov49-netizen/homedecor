@@ -1,6 +1,9 @@
 import "server-only";
 import { query } from "@/lib/db";
-import { listProductsByIds, type ProductCard } from "@/modules/catalog/products";
+import {
+  listProductsByIds,
+  type ProductCard,
+} from "@/modules/catalog/products";
 
 export type Favorites = {
   productIds: number[];

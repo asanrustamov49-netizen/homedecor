@@ -49,7 +49,8 @@ function CartRow({ line }: { line: CartLine }) {
         </div>
         <p className="text-sm text-muted-foreground">
           {colorName(line.color)}
-          {line.quantity > 1 && ` · ${t("each", { price: formatPrice(line.price) })}`}
+          {line.quantity > 1 &&
+            ` · ${t("each", { price: formatPrice(line.price) })}`}
         </p>
         {isShort && (
           <p role="status" className="text-sm text-destructive">
@@ -162,7 +163,9 @@ function CartContent() {
     );
   }
 
-  const canOrder = cart.items.every((line) => line.quantity <= line.maxQuantity);
+  const canOrder = cart.items.every(
+    (line) => line.quantity <= line.maxQuantity,
+  );
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-16">

@@ -118,10 +118,7 @@ function CheckoutFields({
         <FormError code={errors.root?.message} />
         <fieldset className="grid gap-5 sm:grid-cols-2">
           <legend className="mb-5 font-serif text-2xl">{t("contacts")}</legend>
-          <FormField
-            label={t("name")}
-            errorCode={errors.customerName?.message}
-          >
+          <FormField label={t("name")} errorCode={errors.customerName?.message}>
             {(field) => (
               <Input
                 {...field}

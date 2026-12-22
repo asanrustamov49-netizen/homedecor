@@ -2,6 +2,7 @@ import { z } from "zod";
 import { phoneSchema } from "@/lib/utils/phone";
 import { nameSchema } from "@/modules/auth/schemas";
 import { DELIVERY_METHODS } from "./delivery";
+import { ORDER_STATUSES } from "./status";
 
 export const checkoutSchema = z.object({
   customerName: nameSchema,
@@ -18,3 +19,10 @@ export const createOrderSchema = checkoutSchema.extend({
 });
 
 export type CreateOrderInput = z.output<typeof createOrderSchema>;
+
+export const orderStatusSchema = z.object({ status: z.enum(ORDER_STATUSES) });
+
+export const adminOrderFiltersSchema = z.object({
+  status: z.enum(ORDER_STATUSES).optional().catch(undefined),
+  q: z.string().trim().max(100).optional().catch(undefined),
+});

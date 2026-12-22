@@ -130,7 +130,9 @@ describe("login", () => {
     expect(response.status).toBe(429);
     expect(await errorCode(response)).toBe("too_many_attempts");
 
-    await query("UPDATE login_attempts SET created_at = now() - interval '1 h'");
+    await query(
+      "UPDATE login_attempts SET created_at = now() - interval '1 h'",
+    );
     expect((await send(login, aida)).status).toBe(200);
   });
 
@@ -248,8 +250,8 @@ describe("profile", () => {
       role: "customer",
       email: "aida@example.com",
     });
-    expect(await (await patch({ name: "Аида", phone: "" })).json()).toMatchObject(
-      { phone: null },
-    );
+    expect(
+      await (await patch({ name: "Аида", phone: "" })).json(),
+    ).toMatchObject({ phone: null });
   });
 });

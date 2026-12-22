@@ -34,10 +34,10 @@ it("has the same keys in both languages", () => {
 
 it("uses the same placeholders in both languages", () => {
   for (const path of keyPaths(ru)) {
-    expect([
+    expect([path, new Set(placeholders(valueAt(ky, path)))]).toEqual([
       path,
-      new Set(placeholders(valueAt(ky, path))),
-    ]).toEqual([path, new Set(placeholders(valueAt(ru, path)))]);
+      new Set(placeholders(valueAt(ru, path))),
+    ]);
   }
 });
 

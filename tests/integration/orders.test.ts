@@ -339,7 +339,9 @@ describe("orders API", () => {
 
     expect((await sendOrder(body, headers)).status).toBe(201);
     expect((await sendOrder(body, headers)).status).toBe(200);
-    expect((await listOrders({ userId: AIDA }, { page: 1, limit: 20 })).total).toBe(1);
+    expect(
+      (await listOrders({ userId: AIDA }, { page: 1, limit: 20 })).total,
+    ).toBe(1);
   });
 
   it("hides an order from another customer", async () => {

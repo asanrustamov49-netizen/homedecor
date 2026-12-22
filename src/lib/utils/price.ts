@@ -5,10 +5,7 @@ const NO_BREAK_SPACE = "\u00a0";
 export function formatPrice(tyiyn: number): string {
   const soms = Math.floor(tyiyn / TYIYN_IN_SOM);
   const rest = tyiyn % TYIYN_IN_SOM;
-  const grouped = String(soms).replace(
-    /\B(?=(\d{3})+(?!\d))/g,
-    NO_BREAK_SPACE,
-  );
+  const grouped = String(soms).replace(/\B(?=(\d{3})+(?!\d))/g, NO_BREAK_SPACE);
   const fraction = rest > 0 ? `,${String(rest).padStart(2, "0")}` : "";
 
   return `${grouped}${fraction}${NO_BREAK_SPACE}сом`;

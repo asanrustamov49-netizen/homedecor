@@ -65,7 +65,10 @@ export function FilterForm({ filters, options }: FilterFormProps) {
       ref={formRef}
       onChange={(event) => {
         // Prices are applied by the button or Enter, not on each keystroke.
-        if (!(event.target instanceof HTMLInputElement && event.target.type === "number")) {
+        if (!(
+          event.target instanceof HTMLInputElement &&
+          event.target.type === "number"
+        )) {
           applyFilters();
         }
       }}
