@@ -195,7 +195,7 @@ Its address is `postgresql://postgres:postgres@localhost:5433/homedecor_test`.
 The target is Vercel with PostgreSQL on Neon. `vercel.json` keeps the functions in Frankfurt, next to the database.
 
 1. Migrate and seed the production database from a local machine: `npm run db:migrate`, `npm run db:seed`. The build reads categories and products from it.
-2. Import the repository into Vercel and set the variables: `DATABASE_URL` (pooled) and `DEMO_LOGIN=true` for the demo. Add `BLOB_READ_WRITE_TOKEN` for photo upload, `RESEND_API_KEY` and `EMAIL_FROM` for letters.
+2. Import the repository into Vercel and set the variables: `DATABASE_URL` (pooled) and `DEMO_LOGIN=true` for the demo. Add `BLOB_READ_WRITE_TOKEN` for photo upload, `RESEND_API_KEY` and `EMAIL_FROM` for letters. Without them the shop works, but photo upload and password recovery answer that they are not set up.
 3. Give preview deployments another Neon branch, never the production database.
 4. Deploy, then set `NEXT_PUBLIC_APP_URL` and deploy again if the site has its own domain.
 5. Check `/robots.txt`, `/sitemap.xml` and the canonical link of a product: they must show the public address.
@@ -211,6 +211,7 @@ Do not put production secrets in GitHub source files. Preview and production env
 
 - Products, prices, stock and orders are invented. Photos come from Unsplash and show similar things.
 - With `DEMO_LOGIN=true` every visitor can change the shop as an administrator.
+- A missing product or section answers with status 200 and `noindex`, not 404: the frame of the page is sent before the product is looked up.
 - There is no online payment: an order is paid on delivery.
 - Structured data covers breadcrumbs only. Prices are not offered to Google, because nothing is really sold.
 - The site was not checked with a screen reader yet. Automatic checks (axe, WCAG 2.2 AA) pass.
