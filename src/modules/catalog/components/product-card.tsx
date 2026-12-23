@@ -3,6 +3,7 @@ import { Photo } from "@/components/shared/photo";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { FavoriteButton } from "@/modules/favorites/components/favorite-button";
+import { COLOR_SWATCHES } from "../attributes";
 import type { ProductCard as ProductCardData } from "../products";
 
 type ProductCardProps = {
@@ -27,17 +28,30 @@ export function ProductCard({ product, preload }: ProductCardProps) {
         />
       </div>
       <div className="grid gap-1">
-        <h3 className="font-sans text-sm tracking-normal font-medium sm:text-base">
+        <p className="text-lg leading-tight font-semibold tabular-nums">
+          {product.hasPriceRange ? t("priceFrom", { price }) : price}
+        </p>
+        <h3 className="font-sans text-sm font-normal tracking-normal sm:text-base">
           <Link
             href={`/product/${product.slug}`}
-            className="after:absolute after:inset-0"
+            className="underline-offset-4 group-hover:underline after:absolute after:inset-0"
           >
             {product.name[locale]}
           </Link>
         </h3>
-        <p className="font-semibold tabular-nums">
-          {product.hasPriceRange ? t("priceFrom", { price }) : price}
-        </p>
+        {product.colors.length > 1 && (
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            {product.colors.map((color) => (
+              <span
+                key={color}
+                aria-hidden
+                className="size-3.5 rounded-full border border-input"
+                style={{ backgroundColor: COLOR_SWATCHES[color] }}
+              />
+            ))}
+            {t("colorCount", { count: product.colors.length })}
+          </p>
+        )}
         {!product.inStock && (
           <p className="text-sm text-muted-foreground">{t("outOfStock")}</p>
         )}

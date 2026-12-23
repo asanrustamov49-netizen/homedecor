@@ -12,6 +12,7 @@ export function CartLink() {
   return (
     <IconLink
       href="/cart"
+      caption={t("cartShort")}
       label={t("cart", { count })}
       icon={ShoppingBag}
       count={count}

@@ -1,11 +1,14 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/lib/i18n/navigation";
 import { parseFiltersLeniently, type RawSearchParams } from "../filters";
+import { listCategories } from "../categories";
+import { catalogHref } from "../href";
 import { listFilterOptions, listProducts } from "../products";
+import { ActiveFilters } from "./active-filters";
 import { FilterForm } from "./filter-form";
 import { ProductGrid, ProductGridSkeleton } from "./product-grid";
 
@@ -15,24 +18,6 @@ type CatalogResultsProps = {
   searchParams: Promise<RawSearchParams>;
 };
 
-function pageHref(basePath: string, params: RawSearchParams, page: number) {
-  const query = new URLSearchParams();
-
-  for (const [name, value] of Object.entries(params)) {
-    for (const item of [value ?? []].flat()) {
-      if (name !== "page") {
-        query.append(name, item);
-      }
-    }
-  }
-  if (page > 1) {
-    query.set("page", String(page));
-  }
-
-  const text = query.toString();
-  return text ? `${basePath}?${text}` : basePath;
-}
-
 export async function CatalogResults({
   basePath,
   category,
@@ -40,23 +25,23 @@ export async function CatalogResults({
 }: CatalogResultsProps) {
   const params = await searchParams;
   const filters = { ...parseFiltersLeniently(params), category };
-  const [t, options, result] = await Promise.all([
+  const [t, locale, categories, options, result] = await Promise.all([
     getTranslations("Catalog"),
-    listFilterOptions(),
+    getLocale(),
+    listCategories(),
+    listFilterOptions(filters),
     listProducts(filters),
   ]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-12">
-      <FilterForm
-        key={JSON.stringify(filters)}
-        filters={filters}
-        options={options}
-      />
+    <div className="grid gap-6 pt-6 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:pt-8">
+      <FilterForm filters={filters} options={options} total={result.total} />
       <section aria-label={t("results")}>
+        <h2 className="sr-only">{t("results")}</h2>
         <p role="status" className="mb-6 text-sm text-muted-foreground">
           {t("found", { count: result.total })}
         </p>
+        <ActiveFilters basePath={basePath} params={params} filters={filters} />
         {result.items.length > 0 ? (
           <ProductGrid products={result.items} preloadCount={4} />
         ) : (
@@ -64,13 +49,31 @@ export async function CatalogResults({
             <Button asChild variant="outline">
               <Link href="/catalog">{t("showAll")}</Link>
             </Button>
+            <ul className="flex flex-wrap justify-center gap-2">
+              {categories
+                .filter(({ parentId }) => parentId === null)
+                .map(({ slug, name }) => (
+                  <li key={slug}>
+                    <Link
+                      href={`/catalog/${slug}`}
+                      className="flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-medium transition-colors hover:bg-mint"
+                    >
+                      {name[locale]}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
           </EmptyState>
         )}
         <Pagination
           page={result.page}
           limit={result.limit}
           total={result.total}
-          hrefForPage={(page) => pageHref(basePath, params, page)}
+          hrefForPage={(page) =>
+            catalogHref(basePath, params, {
+              page: page > 1 ? String(page) : undefined,
+            })
+          }
         />
       </section>
     </div>
@@ -79,7 +82,7 @@ export async function CatalogResults({
 
 export function CatalogResultsSkeleton() {
   return (
-    <div className="grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-12">
+    <div className="grid gap-6 pt-6 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:pt-8">
       <div className="grid content-start gap-4">
         <Skeleton className="h-11" />
         {Array.from({ length: 9 }, (_, index) => (

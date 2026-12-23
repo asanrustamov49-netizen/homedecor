@@ -21,7 +21,7 @@ export async function CategoryNav({ current }: { current?: string }) {
   return (
     <nav
       aria-label={t("categories")}
-      className="-mx-5 my-8 overflow-x-auto border-b border-border px-5 pb-6 lg:mx-0 lg:mb-10 lg:px-0"
+      className="-mx-5 mt-6 overflow-x-auto px-5 lg:hidden"
     >
       <ul className="flex gap-2">
         {links.map((link) => (

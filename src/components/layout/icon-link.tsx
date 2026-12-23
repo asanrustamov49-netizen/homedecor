@@ -1,35 +1,56 @@
 import type { LucideIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/lib/i18n/navigation";
+import { cn } from "cn";
+import { NavLink } from "./nav-link";
 
 type IconLinkProps = {
   href: string;
-  label: string;
+  /** The visible word under the icon. */
+  caption: string;
+  /** A longer name for screen readers instead of the caption. */
+  label?: string;
   icon: LucideIcon;
   count?: number;
+  withChildren?: boolean;
   className?: string;
 };
 
 export function IconLink({
   href,
+  caption,
   label,
   icon: Icon,
   count = 0,
+  withChildren,
   className,
 }: IconLinkProps) {
   return (
-    <Button asChild variant="ghost" size="icon" className={className}>
-      <Link href={href} aria-label={label} className="relative">
-        <Icon aria-hidden className="size-5" strokeWidth={1.5} />
+    <NavLink
+      href={href}
+      withChildren={withChildren}
+      className={cn(
+        "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-xs transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:flex-none lg:px-2.5 lg:text-sm",
+        className,
+      )}
+    >
+      <span className="relative">
+        <Icon aria-hidden className="size-6" strokeWidth={1.75} />
         {count > 0 && (
           <span
             aria-hidden
-            className="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none text-primary-foreground tabular-nums"
+            className="absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums"
           >
             {count > 99 ? "99+" : count}
           </span>
         )}
-      </Link>
-    </Button>
+      </span>
+      {label ? (
+        <>
+          <span aria-hidden>{caption}</span>
+          <span className="sr-only">{label}</span>
+        </>
+      ) : (
+        caption
+      )}
+    </NavLink>
   );
 }

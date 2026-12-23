@@ -78,3 +78,40 @@ test("the phone menu opens, navigates and closes", async ({ page }) => {
   await expect(page).toHaveURL(/\/catalog\/chairs$/);
   await expect(menu).toBeHidden();
 });
+
+test("a product is three clicks away from the home page", async ({ page }) => {
+  await page.goto("/ru");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Диваны и кресла" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Диваны и кресла",
+  );
+  await page.getByRole("link", { name: "Диван «Арашан»" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Диван «Арашан»",
+  );
+  await page.getByRole("button", { name: "В корзину" }).click();
+  await expect(page.getByText("В корзине: 1 шт.")).toBeVisible();
+});
+
+test("search suggests products by colour while typing", async ({ page }) => {
+  await page.goto("/ru");
+  const search = page.getByRole("search");
+  await search.getByRole("searchbox").fill("зеленые диваны");
+  await search.getByRole("link", { name: "Диван «Арашан»" }).click();
+  await expect(page).toHaveURL(/\/product\/sofa-arashan$/);
+});
+
+test("a chosen filter can be removed above the products", async ({ page }) => {
+  await page.goto("/ru/catalog/sofas?color=green&inStock=1");
+  await page.getByRole("link", { name: "Убрать фильтр: Зелёный" }).click();
+  await expect(page).toHaveURL(/\/catalog\/sofas\?inStock=1$/);
+  await expect(
+    page.getByRole("checkbox", { name: "Зелёный" }),
+  ).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "Только в наличии" }),
+  ).toBeChecked();
+});

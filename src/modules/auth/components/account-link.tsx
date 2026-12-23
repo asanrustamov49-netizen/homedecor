@@ -15,7 +15,9 @@ export async function AccountLink() {
       <ViewerSync isSignedIn={user !== null} />
       <IconLink
         href={user ? "/account" : "/login"}
-        label={user ? t("account") : t("login")}
+        caption={user ? t("accountShort") : t("login")}
+        label={user ? t("account") : undefined}
+        withChildren
         icon={UserRound}
       />
     </>

@@ -12,6 +12,7 @@ export function FavoritesLink() {
   return (
     <IconLink
       href="/favorites"
+      caption={t("favoritesShort")}
       label={t("favorites", { count })}
       icon={Heart}
       count={count}

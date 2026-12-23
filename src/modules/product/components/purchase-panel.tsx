@@ -1,10 +1,12 @@
 import { cn } from "cn";
+import { Banknote, Truck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { COLOR_SWATCHES } from "@/modules/catalog/attributes";
 import { AddToCart } from "@/modules/cart/components/add-to-cart";
 import { MAX_QUANTITY } from "@/modules/cart/limits";
+import { getDeliveryCost } from "@/modules/orders/delivery";
 import type { Product, ProductVariant } from "../product";
 
 type PurchasePanelProps = { product: Product; selected: ProductVariant };
@@ -86,6 +88,26 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
         variantId={selected.id}
         maxQuantity={Math.min(selected.stockQuantity, MAX_QUANTITY)}
       />
+
+      <ul className="grid gap-3 rounded-lg bg-secondary p-5 text-sm">
+        <li className="flex gap-3">
+          <Truck aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+          <span>
+            {t("deliveryCost", {
+              bishkek: formatPrice(getDeliveryCost("bishkek")),
+              regions: formatPrice(getDeliveryCost("regions")),
+            })}
+          </span>
+        </li>
+        <li className="flex gap-3">
+          <Banknote
+            aria-hidden
+            className="size-5 shrink-0"
+            strokeWidth={1.75}
+          />
+          <span>{t("paymentOnDelivery")}</span>
+        </li>
+      </ul>
     </div>
   );
 }

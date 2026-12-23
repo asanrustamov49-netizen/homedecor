@@ -1,7 +1,7 @@
 @layer base {
   html {
     // Focused elements stay below the sticky header.
-    scroll-padding-top: 88px;
+    scroll-padding-block: 132px 80px;
   }
 
   body {
@@ -70,6 +70,15 @@
 }
 
 // Sections below the first screen are laid out only when they come close.
+// Room for the bar with links at the bottom of a phone.
+.site-footer {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+
+  @media (min-width: 1024px) {
+    padding-bottom: 0;
+  }
+}
+
 .lazy-section {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;

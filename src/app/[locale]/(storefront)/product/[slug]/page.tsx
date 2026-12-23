@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAlternates } from "@/lib/i18n/alternates";
-import { Link } from "@/lib/i18n/navigation";
 import { ProductGrid } from "@/modules/catalog/components/product-grid";
 import { listRelatedProducts } from "@/modules/catalog/products";
 import { FavoriteButton } from "@/modules/favorites/components/favorite-button";
@@ -47,8 +47,9 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
     notFound();
   }
 
-  const [t, materialName, related] = await Promise.all([
+  const [t, navigation, materialName, related] = await Promise.all([
     getTranslations("Product"),
+    getTranslations("Navigation"),
     getTranslations("Materials"),
     listRelatedProducts(product.id, RELATED_COUNT),
   ]);
@@ -64,14 +65,15 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
 
   return (
     <>
-      <nav aria-label={t("breadcrumbs")} className="mb-6 text-sm">
-        <Link
-          href={`/catalog/${product.category.slug}`}
-          className="text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {product.category.name[locale]}
-        </Link>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { href: "/catalog", label: navigation("catalog") },
+          {
+            href: `/catalog/${product.category.slug}`,
+            label: product.category.name[locale],
+          },
+        ]}
+      />
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
         <Gallery
           key={selected.id}
@@ -126,7 +128,7 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
 
 export default function ProductPage(props: ProductPageProps) {
   return (
-    <div className="page-container py-8 lg:py-12">
+    <div className="page-container py-6 lg:py-8">
       <Suspense
         fallback={
           <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { getAlternates } from "@/lib/i18n/alternates";
 import { getCategoryBySlug } from "@/modules/catalog/categories";
 import {
@@ -28,7 +29,11 @@ export async function generateMetadata({
 }
 
 async function CategoryContent({ params, searchParams }: CategoryPageProps) {
-  const [{ slug }, locale] = await Promise.all([params, getLocale()]);
+  const [{ slug }, locale, t] = await Promise.all([
+    params,
+    getLocale(),
+    getTranslations("Navigation"),
+  ]);
   const category = await getCategoryBySlug(slug);
 
   if (!category) {
@@ -37,6 +42,7 @@ async function CategoryContent({ params, searchParams }: CategoryPageProps) {
 
   return (
     <>
+      <Breadcrumbs items={[{ href: "/catalog", label: t("catalog") }]} />
       <h1 className="text-3xl lg:text-5xl">{category.name[locale]}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">
         {category.description[locale]}
@@ -55,7 +61,7 @@ async function CategoryContent({ params, searchParams }: CategoryPageProps) {
 
 export default function CategoryPage(props: CategoryPageProps) {
   return (
-    <div className="page-container py-10 lg:py-14">
+    <div className="page-container py-6 lg:py-8">
       <Suspense fallback={<CatalogResultsSkeleton />}>
         <CategoryContent {...props} />
       </Suspense>

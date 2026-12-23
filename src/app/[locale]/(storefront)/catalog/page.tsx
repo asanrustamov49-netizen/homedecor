@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import {
   CatalogResults,
   CatalogResultsSkeleton,
@@ -26,7 +27,8 @@ export default async function CatalogPage({
   const t = await getTranslations("Catalog");
 
   return (
-    <div className="page-container py-10 lg:py-14">
+    <div className="page-container py-6 lg:py-8">
+      <Breadcrumbs items={[]} />
       <h1 className="text-3xl lg:text-5xl">{t("title")}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{t("description")}</p>
       <CategoryNav />

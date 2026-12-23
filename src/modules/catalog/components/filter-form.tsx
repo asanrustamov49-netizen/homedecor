@@ -2,7 +2,7 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
@@ -10,7 +10,11 @@ import { COLOR_SWATCHES } from "../attributes";
 import { SORT_OPTIONS, type CatalogFilters } from "../filters";
 import type { FilterOptions } from "../products";
 
-type FilterFormProps = { filters: CatalogFilters; options: FilterOptions };
+type FilterFormProps = {
+  filters: CatalogFilters;
+  options: FilterOptions;
+  total: number;
+};
 
 const TYIYN_IN_SOM = 100;
 
@@ -27,16 +31,28 @@ function countActive(filters: CatalogFilters) {
   );
 }
 
-export function FilterForm({ filters, options }: FilterFormProps) {
+export function FilterForm({ filters, options, total }: FilterFormProps) {
   const t = useTranslations("Catalog");
   const materialName = useTranslations("Materials");
   const colorName = useTranslations("Colors");
   const router = useRouter();
   const pathname = usePathname();
   const formRef = useRef<HTMLFormElement>(null);
+  const sortRef = useRef<HTMLSelectElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const activeCount = countActive(filters);
+  const filterKey = JSON.stringify(filters);
+
+  // The address can change outside the form: a removed chip or "back".
+  // The fields stay mounted, so the focus and the open panel are kept.
+  useEffect(() => {
+    formRef.current?.reset();
+    if (sortRef.current) {
+      sortRef.current.value = filters.sort;
+    }
+  }, [filterKey, filters.sort]);
+
   const resetHref = filters.q
     ? `${pathname}?q=${encodeURIComponent(filters.q)}`
     : pathname;
@@ -95,7 +111,7 @@ export function FilterForm({ filters, options }: FilterFormProps) {
         </Button>
         <label className="grid gap-1.5 text-sm font-medium">
           <span className="sr-only lg:not-sr-only">{t("sort")}</span>
-          <Select name="sort" defaultValue={filters.sort}>
+          <Select ref={sortRef} name="sort" defaultValue={filters.sort}>
             {SORT_OPTIONS.map((option) => (
               <option key={option} value={option}>
                 {t(`sortOptions.${option}`)}
@@ -184,6 +200,13 @@ export function FilterForm({ filters, options }: FilterFormProps) {
           ))}
         </fieldset>
 
+        <Button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          className="lg:hidden"
+        >
+          {t("showFound", { count: total })}
+        </Button>
         {activeCount > 0 && (
           <Button asChild variant="ghost" size="small">
             <Link href={resetHref}>{t("reset")}</Link>

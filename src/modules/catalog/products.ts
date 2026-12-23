@@ -1,8 +1,11 @@
 import "server-only";
 import { query } from "@/lib/db";
 import type { LocalizedText } from "@/lib/i18n/localized";
+import ky from "@/lib/i18n/messages/ky.json";
+import ru from "@/lib/i18n/messages/ru.json";
 import type { Color, Material } from "./attributes";
 import type { CatalogFilters } from "./filters";
+import { findKeysByName, toSearchStems } from "./search-words";
 
 export type ProductCard = {
   id: number;
@@ -12,6 +15,7 @@ export type ProductCard = {
   price: number;
   hasPriceRange: boolean;
   inStock: boolean;
+  colors: Color[];
   imageUrl: string | null;
 };
 
@@ -30,6 +34,7 @@ type ProductCardRow = {
   min_price: number;
   max_price: number;
   in_stock: boolean;
+  colors: Color[];
   image_url: string | null;
 };
 
@@ -39,7 +44,8 @@ const VISIBLE_PRODUCTS = `
   JOIN LATERAL (
     SELECT MIN(price) AS min_price,
            MAX(price) AS max_price,
-           BOOL_OR(stock_quantity > 0) AS in_stock
+           BOOL_OR(stock_quantity > 0) AS in_stock,
+           ARRAY_AGG(DISTINCT color) AS colors
     FROM product_variants
     WHERE product_id = p.id AND is_active
     HAVING COUNT(*) > 0
@@ -61,7 +67,8 @@ async function selectCards(
   const rows = await query<ProductCardRow>(
     `
       SELECT p.id, p.slug, p.name_ru, p.name_ky,
-             offer.min_price, offer.max_price, offer.in_stock, image.image_url
+             offer.min_price, offer.max_price, offer.in_stock, offer.colors,
+             image.image_url
       ${VISIBLE_PRODUCTS}
       LEFT JOIN LATERAL (
         SELECT image_url FROM product_images
@@ -82,6 +89,7 @@ async function selectCards(
     price: row.min_price,
     hasPriceRange: row.max_price > row.min_price,
     inStock: row.in_stock,
+    colors: row.colors,
     imageUrl: row.image_url,
   }));
 }
@@ -90,10 +98,16 @@ function escapeLike(text: string) {
   return text.replace(/[\\%_]/g, "\\$&");
 }
 
+/** "_" stands for any letter, so "зеленый" also finds "зелёный". */
+function toPattern(stem: string) {
+  return `%${escapeLike(stem).replace(/[её]/g, "_")}%`;
+}
+
 function buildConditions(filters: CatalogFilters) {
   const params: unknown[] = [];
   const conditions = ["true"];
   const bind = (value: unknown) => `$${params.push(value)}`;
+  let relevance = "";
 
   if (filters.category) {
     conditions.push(`p.category_id IN (
@@ -106,9 +120,24 @@ function buildConditions(filters: CatalogFilters) {
     )`);
   }
   if (filters.q) {
-    conditions.push(
-      `p.search_text ILIKE ${bind(`%${escapeLike(filters.q)}%`)}`,
-    );
+    const stems = toSearchStems(filters.q);
+
+    // Every word must match the text, a colour or the material of a product.
+    for (const stem of stems.length > 0 ? stems : [filters.q]) {
+      const pattern = bind(toPattern(stem));
+      const colors = findKeysByName(stem, [ru.Colors, ky.Colors]);
+      const materials = findKeysByName(stem, [ru.Materials, ky.Materials]);
+      const options = [`p.search_text ILIKE ${pattern}`];
+
+      if (colors.length > 0) {
+        options.push(`offer.colors && ${bind(colors)}::text[]`);
+      }
+      if (materials.length > 0) {
+        options.push(`p.material = ANY(${bind(materials)})`);
+      }
+      conditions.push(`(${options.join(" OR ")})`);
+      relevance += `(p.name_ru ILIKE ${pattern} OR p.name_ky ILIKE ${pattern}) DESC, `;
+    }
   }
   if (filters.priceMin !== undefined) {
     conditions.push(`offer.min_price >= ${bind(filters.priceMin)}`);
@@ -131,20 +160,21 @@ function buildConditions(filters: CatalogFilters) {
     conditions.push("offer.in_stock");
   }
 
-  return { where: conditions.join(" AND "), params };
+  return { where: conditions.join(" AND "), params, relevance };
 }
 
 export async function listProducts(
   filters: CatalogFilters,
 ): Promise<ProductPage> {
   const { page, limit } = filters;
-  const { where, params } = buildConditions(filters);
+  const { where, params, relevance } = buildConditions(filters);
+  const isDefaultSort = filters.sort === "featured";
 
   const [items, [{ total }]] = await Promise.all([
     selectCards(
       where,
       [...params, limit, (page - 1) * limit],
-      `ORDER BY ${SORT_SQL[filters.sort]}
+      `ORDER BY ${isDefaultSort ? relevance : ""}${SORT_SQL[filters.sort]}
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     ),
     query<{ total: number }>(
@@ -186,16 +216,28 @@ export function listProductsByIds(ids: number[]): Promise<ProductCard[]> {
 
 export type FilterOptions = { materials: Material[]; colors: Color[] };
 
-/** Only the attributes that visible products have. */
-export async function listFilterOptions(): Promise<FilterOptions> {
-  const [row] = await query<FilterOptions>(`
+/** Only the attributes that products of this section or search have. */
+export async function listFilterOptions(
+  filters: CatalogFilters,
+): Promise<FilterOptions> {
+  const { where, params } = buildConditions({
+    ...filters,
+    material: [],
+    color: [],
+    inStock: false,
+    priceMin: undefined,
+    priceMax: undefined,
+  });
+  const [row] = await query<FilterOptions>(
+    `
     SELECT COALESCE(array_agg(DISTINCT p.material), '{}') AS materials,
            COALESCE(array_agg(DISTINCT v.color), '{}') AS colors
-    FROM products p
-    JOIN categories c ON c.id = p.category_id AND c.is_active
+    ${VISIBLE_PRODUCTS}
     JOIN product_variants v ON v.product_id = p.id AND v.is_active
-    WHERE p.is_active
-  `);
+    WHERE p.is_active AND ${where}
+  `,
+    params,
+  );
 
   return row;
 }
