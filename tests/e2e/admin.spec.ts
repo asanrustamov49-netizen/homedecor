@@ -148,12 +148,14 @@ test("an administrator adds a product and delivers an order", async ({
     page.getByRole("button", { name: `Начать сборку: ${number}` }),
   ).toBeVisible();
   await page.getByRole("link", { name: number }).click();
+  await expect(page).toHaveURL(/\/admin\/orders\/\d+$/);
+  // The exact name: the hidden list has "Начать сборку: HD-…".
   for (const action of [
     "Начать сборку",
     "Отправить",
     "Отметить доставленным",
   ]) {
-    await page.getByRole("button", { name: action }).click();
+    await page.getByRole("button", { name: action, exact: true }).click();
   }
   await expect(page.getByRole("heading", { name: "История" })).toBeVisible();
   // The badge, the progress and the history. The left list of orders stays in the page hidden.

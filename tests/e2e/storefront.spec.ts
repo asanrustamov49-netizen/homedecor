@@ -121,8 +121,14 @@ test("the buy button is on the first screen of a phone", async ({ page }) => {
 test("search suggests products by colour while typing", async ({ page }) => {
   await page.goto("/ru");
   const search = page.getByRole("search");
-  await search.getByRole("searchbox").fill("зеленые диваны");
-  await search.getByRole("link", { name: "Диван «Арашан»" }).click();
+  const suggestion = search.getByRole("link", { name: "Диван «Арашан»" });
+  // Suggestions start only when the page has come alive.
+  await expect(async () => {
+    await search.getByRole("searchbox").fill("");
+    await search.getByRole("searchbox").fill("зеленые диваны");
+    await expect(suggestion).toBeVisible({ timeout: 3_000 });
+  }).toPass();
+  await suggestion.click();
   await expect(page).toHaveURL(/\/product\/sofa-arashan$/);
 });
 
