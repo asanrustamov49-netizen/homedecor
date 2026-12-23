@@ -28,6 +28,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   });
   const topCategories = categories.filter(({ parentId }) => parentId === null);
   const categoryLinks = topCategories.map((category) => ({
+    slug: category.slug,
     href: `/catalog/${category.slug}`,
     label: category.name[locale],
   }));

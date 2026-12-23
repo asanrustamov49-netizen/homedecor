@@ -126,10 +126,18 @@ $float: cubic-bezier(0.5, 0, 0.1, 1);
   }
 }
 
-.drop-in {
-  animation:
-    fade-in 140ms ease-out,
-    drop 180ms $ease;
+// The field flies from the header to the middle of the screen and unfolds into
+// a window. The script sets where the field was, see search-window.tsx.
+.search-window {
+  animation: unfold 340ms $ease;
+
+  &[data-state="closed"] {
+    animation: unfold 200ms ease-in reverse forwards;
+  }
+}
+
+.search-suggestions {
+  animation: fade-in 200ms ease-out 120ms both;
 }
 
 .pop {
@@ -154,9 +162,18 @@ $float: cubic-bezier(0.5, 0, 0.1, 1);
   }
 }
 
-@keyframes drop {
+@keyframes unfold {
   from {
-    transform: translateY(-6px);
+    transform: translate(var(--flight-x, 0), var(--flight-y, 0));
+    clip-path: inset(
+      var(--field-top, 0) var(--field-right, 0)
+        calc(100% - var(--field-top, 0px) - 3rem) var(--field-left, 0) round
+        1.5rem
+    );
+  }
+
+  to {
+    clip-path: inset(0 round 1rem);
   }
 }
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./helpers";
 
 test("a guest goes from the home page to a product", async ({ page }) => {
   await page.goto("/");
@@ -120,15 +121,11 @@ test("the buy button is on the first screen of a phone", async ({ page }) => {
 
 test("search suggests products by colour while typing", async ({ page }) => {
   await page.goto("/ru");
-  const search = page.getByRole("search");
-  const suggestion = search.getByRole("link", { name: "Диван «Арашан»" });
-  // Suggestions start only when the page has come alive.
-  await expect(async () => {
-    await search.getByRole("searchbox").fill("");
-    await search.getByRole("searchbox").fill("зеленые диваны");
-    await expect(suggestion).toBeVisible({ timeout: 3_000 });
-  }).toPass();
-  await suggestion.click();
+  // Also when the visitor types before the page has come alive.
+  await page.getByRole("searchbox").fill("зеленые диваны");
+  const dialog = page.getByRole("dialog", { name: "Поиск товаров" });
+  await dialog.getByRole("link", { name: "Диван «Арашан»" }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/product\/sofa-arashan$/);
 });
 
@@ -270,4 +267,39 @@ test("a hint names the colour on a product card", async ({ page }) => {
   await expect(page.locator(".hint")).toHaveText(
     (await colour.getAttribute("data-hint"))!,
   );
+});
+
+test("the search opens in the middle of the screen", async ({ page }) => {
+  await page.goto("/ru");
+  const field = page.getByRole("searchbox");
+  await field.click();
+  const dialog = page.getByRole("dialog", { name: "Поиск товаров" });
+  await expect(dialog.getByRole("searchbox")).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "Освещение" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /сом$/ })).toHaveCount(6);
+  await expectAccessible(page);
+  const box = await dialog.boundingBox();
+  const screen = page.viewportSize();
+  expect(box!.x + box!.width / 2).toBeCloseTo(screen!.width / 2, -1);
+  expect(box!.y + box!.height / 2).toBeCloseTo(screen!.height / 2, -1);
+
+  await dialog.getByRole("searchbox").fill("трактор");
+  await expect(dialog.getByText("Ничего не нашлось")).toBeVisible();
+  await dialog.getByRole("searchbox").fill("лампа");
+  await expect(dialog.getByRole("link", { name: /^Показать/ })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(dialog.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(dialog.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=/);
+  await expect(dialog).toHaveCount(0);
+  await expect(field).toHaveValue("лампа");
+
+  // The words of the page can be corrected, Escape leaves them as they were.
+  await field.click();
+  await expect(dialog.getByRole("searchbox")).toHaveValue("лампа");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Найти" })).toBeFocused();
 });
