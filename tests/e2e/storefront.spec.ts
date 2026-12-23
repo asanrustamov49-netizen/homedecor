@@ -242,3 +242,26 @@ test("the product photos move with the arrows", async ({ page }) => {
     page.getByRole("button", { name: "Показать фото 2" }),
   ).toHaveAttribute("aria-pressed", "true");
 });
+
+test("a hint names the button under the cursor", async ({ page }) => {
+  await page.goto("/ru/product/sofa-naryn");
+  const hint = page.locator(".hint");
+  await page.getByRole("button", { name: "Следующее фото" }).hover();
+  await expect(hint).toHaveText("Следующее фото");
+  await page.keyboard.press("Escape");
+  await expect(hint).toHaveCount(0);
+  await page.getByRole("button", { name: "Больше" }).focus();
+  await expect(hint).toHaveText("Больше");
+});
+
+test("a hint names the colour on a product card", async ({ page }) => {
+  // High enough to see the colours without scrolling, which hides a hint.
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.goto("/ru/catalog");
+  const colour = page.locator("article [data-hint-swatch]:visible").first();
+  const box = (await colour.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".hint")).toHaveText(
+    (await colour.getAttribute("data-hint"))!,
+  );
+});

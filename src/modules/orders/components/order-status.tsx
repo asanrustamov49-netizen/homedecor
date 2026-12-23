@@ -4,9 +4,11 @@ import type { OrderStatus as Status } from "../status";
 
 export function OrderStatus({ status }: { status: Status }) {
   const t = useTranslations("OrderStatus");
+  const hint = useTranslations("OrderStatusHint");
 
   return (
     <span
+      data-hint={hint(status)}
       className={cn(
         "inline-block rounded-full px-3 py-1 text-sm whitespace-nowrap",
         status === "cancelled"

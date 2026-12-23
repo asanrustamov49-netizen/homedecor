@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Geist, Geologica } from "next/font/google";
+import { HintLayer } from "@/components/shared/hint-layer";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/lib/i18n/routing";
 import { Providers } from "./providers";
 import "@/styles/tailwind.css";
 import "../globals.scss";
 import "@/styles/controls.scss";
+import "@/styles/hints.scss";
 import "@/styles/transitions.scss";
 
 const geistSans = Geist({
@@ -54,7 +56,10 @@ export default async function RootLayout({
     >
       <body>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <HintLayer />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

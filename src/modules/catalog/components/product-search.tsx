@@ -109,6 +109,7 @@ function SearchBox({
       <button
         type="submit"
         aria-label={t("submit")}
+        data-hint={t("submit")}
         className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-saffron text-foreground transition-colors hover:bg-mint"
       >
         <Search aria-hidden className="size-5" strokeWidth={1.75} />

@@ -25,6 +25,7 @@ export function FavoriteButton({
       type="button"
       aria-pressed={isSaved}
       aria-label={t("toggle", { name: productName })}
+      data-hint={isSaved ? t("remove") : t("add")}
       onClick={() => toggle.mutate({ id: productId, save: !isSaved })}
       className={cn(
         "grid size-11 place-items-center rounded-full bg-background transition-colors hover:bg-accent",

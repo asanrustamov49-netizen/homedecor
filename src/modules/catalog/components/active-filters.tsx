@@ -65,6 +65,7 @@ export async function ActiveFilters({
             href={catalogHref(basePath, params, change)}
             scroll={false}
             aria-label={t("removeFilter", { name: label })}
+            data-hint={t("removeFilter", { name: label })}
             className="flex min-h-10 items-center gap-2 rounded-full bg-accent pr-3 pl-4 text-sm font-medium transition-colors hover:bg-mint"
           >
             {label}

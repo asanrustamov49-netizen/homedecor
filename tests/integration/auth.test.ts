@@ -260,6 +260,11 @@ describe("profile", () => {
 
 describe("demo sign-in", () => {
   // Environment variables are read once, so the switch itself is replaced.
+  // The developer may have switched it on in .env.local.
+  beforeEach(() => {
+    getServerEnv().DEMO_LOGIN = undefined;
+  });
+
   it("does not exist until it is switched on", async () => {
     const response = await send(demo, { role: "admin" });
     expect(response.status).toBe(404);

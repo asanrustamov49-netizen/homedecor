@@ -64,6 +64,7 @@ export function Gallery({ images, name }: GalleryProps) {
             <button
               type="button"
               aria-label={t("previousPhoto")}
+              data-hint={t("previousPhoto")}
               disabled={current === 0}
               onClick={() => show(current - 1)}
               className={cn(ARROW, "left-3")}
@@ -73,6 +74,7 @@ export function Gallery({ images, name }: GalleryProps) {
             <button
               type="button"
               aria-label={t("nextPhoto")}
+              data-hint={t("nextPhoto")}
               disabled={current === images.length - 1}
               onClick={() => show(current + 1)}
               className={cn(ARROW, "right-3")}
@@ -95,6 +97,7 @@ export function Gallery({ images, name }: GalleryProps) {
               <button
                 type="button"
                 aria-label={t("showPhoto", { number: index + 1 })}
+                data-hint={t("showPhoto", { number: index + 1 })}
                 aria-pressed={index === current}
                 onClick={() => show(index)}
                 className={cn(

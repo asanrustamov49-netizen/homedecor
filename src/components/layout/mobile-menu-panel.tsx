@@ -37,7 +37,12 @@ export default function MobileMenuPanel({
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-xl">{t("menu")}</Dialog.Title>
             <Dialog.Close asChild>
-              <Button variant="ghost" size="icon" aria-label={t("closeMenu")}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("closeMenu")}
+                data-hint={t("closeMenu")}
+              >
                 <X aria-hidden className="size-5" strokeWidth={1.5} />
               </Button>
             </Dialog.Close>

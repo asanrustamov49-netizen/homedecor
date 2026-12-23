@@ -125,6 +125,7 @@ export function ImageManager({ product }: ImageManagerProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("moveEarlier", { number })}
+                  data-hint={t("moveEarlier", { number })}
                   disabled={isBusy || index === 0}
                   onClick={() => move(index, -1)}
                 >
@@ -135,6 +136,7 @@ export function ImageManager({ product }: ImageManagerProps) {
                   variant="ghost"
                   size="icon"
                   aria-label={t("moveLater", { number })}
+                  data-hint={t("moveLater", { number })}
                   disabled={isBusy || index === images.length - 1}
                   onClick={() => move(index, 1)}
                 >

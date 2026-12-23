@@ -21,6 +21,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         variant="ghost"
         size="icon"
         aria-label={t("openMenu")}
+        data-hint={t("openMenu")}
         aria-haspopup="dialog"
         aria-expanded={open}
         onPointerEnter={loadPanel}

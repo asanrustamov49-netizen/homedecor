@@ -1,0 +1,134 @@
+// Scrollbars and the hints that appear next to the cursor.
+$thumb: color-mix(in srgb, var(--primary) 70%, white);
+
+::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+// A phone hides its scrollbars by itself, so only a mouse gets these.
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  // Rounded panels: the thumb does not run into the corners.
+  ::-webkit-scrollbar-track {
+    margin: 8px;
+  }
+
+  // The transparent border keeps a gap around the thumb.
+  ::-webkit-scrollbar-thumb {
+    min-width: 40px;
+    min-height: 40px;
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background-color: $thumb;
+    background-clip: content-box;
+
+    &:hover {
+      background-color: var(--primary);
+    }
+
+    &:active {
+      background-color: var(--footer);
+    }
+  }
+
+  html::-webkit-scrollbar {
+    width: 14px;
+  }
+
+  html::-webkit-scrollbar-track {
+    margin: 0;
+    background-color: var(--secondary);
+  }
+
+  html::-webkit-scrollbar-thumb {
+    border-width: 3px;
+  }
+
+  // These two cannot be drawn in detail, only coloured.
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: $thumb var(--secondary);
+    }
+
+    * {
+      scrollbar-width: thin;
+    }
+  }
+
+  @supports (appearance: base-select) {
+    .select::picker(select) {
+      scrollbar-color: $thumb transparent;
+      scrollbar-width: thin;
+    }
+  }
+}
+
+.hint {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 7px 12px;
+  border-radius: 10px;
+  background-color: var(--footer);
+  color: var(--footer-foreground);
+  box-shadow: 0 8px 24px rgb(7 61 41 / 24%);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+
+  // The arrow points at the element even when the hint is moved from an edge.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--arrow);
+    width: 12px;
+    height: 6px;
+    margin-left: -6px;
+    background-color: inherit;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  &[data-side="bottom"]::after {
+    top: auto;
+    bottom: 100%;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hint 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+.hint-swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+}
+
+@keyframes hint {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}

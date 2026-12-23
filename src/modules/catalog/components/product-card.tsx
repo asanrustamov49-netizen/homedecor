@@ -13,6 +13,7 @@ type ProductCardProps = {
 
 export function ProductCard({ product, preload }: ProductCardProps) {
   const t = useTranslations("Product");
+  const colorName = useTranslations("Colors");
   const locale = useLocale();
   const price = formatPrice(product.price);
 
@@ -45,6 +46,8 @@ export function ProductCard({ product, preload }: ProductCardProps) {
               <span
                 key={color}
                 aria-hidden
+                data-hint={colorName(color)}
+                data-hint-swatch={COLOR_SWATCHES[color]}
                 className="size-3.5 rounded-full border border-input"
                 style={{ backgroundColor: COLOR_SWATCHES[color] }}
               />

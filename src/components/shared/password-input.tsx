@@ -20,6 +20,7 @@ export function PasswordInput(props: ComponentProps<typeof Input>) {
       <button
         type="button"
         aria-label={isVisible ? t("hidePassword") : t("showPassword")}
+        data-hint={isVisible ? t("hidePassword") : t("showPassword")}
         onClick={() => setIsVisible(!isVisible)}
         className="absolute inset-y-0 right-0 grid w-11 place-items-center"
       >

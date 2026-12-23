@@ -29,6 +29,7 @@ export default async function AdminLayout({
           <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:order-last">
             <Link
               href="/"
+              data-hint={t("toShopHint")}
               className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-sm hover:bg-accent"
             >
               <Store aria-hidden className="size-5" strokeWidth={1.75} />

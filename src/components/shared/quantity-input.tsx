@@ -29,6 +29,7 @@ export function QuantityInput({
       <button
         type="button"
         aria-label={t("decrease")}
+        data-hint={t("decrease")}
         disabled={value <= 1}
         onClick={() => onChange(Math.min(value - 1, Math.max(max, 1)))}
         className={buttonClass}
@@ -39,6 +40,7 @@ export function QuantityInput({
       <button
         type="button"
         aria-label={t("increase")}
+        data-hint={t("increase")}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
         className={buttonClass}
