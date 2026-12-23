@@ -41,6 +41,7 @@ export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
       fill
       sizes={sizes}
       preload={preload}
+      fetchPriority={preload ? "high" : undefined}
       onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
     />

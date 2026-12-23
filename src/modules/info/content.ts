@@ -102,7 +102,7 @@ export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
     ru: {
       title: "Контакты",
       intro:
-        "HomeDecor — учебный проект, поэтому у него нет телефона и магазина, куда можно прийти.",
+        "HomeDecor работает онлайн: заказ можно оформить и отследить на сайте.",
       sections: [
         {
           title: "Вопросы по заказу",
@@ -115,7 +115,7 @@ export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
     ky: {
       title: "Байланыш",
       intro:
-        "HomeDecor — окуу долбоору, ошондуктан анын телефону жана келип көрө турган дүкөнү жок.",
+        "HomeDecor онлайн иштейт: буйрутманы сайттан берип, абалын көзөмөлдөсө болот.",
       sections: [
         {
           title: "Буйрутма боюнча суроолор",
