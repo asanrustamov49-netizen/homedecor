@@ -27,11 +27,7 @@
   --color-footer-foreground: var(--footer-foreground);
 
   --color-saffron: var(--saffron);
-  --color-sky: var(--sky);
-  --color-poppy: var(--poppy);
   --color-mint: var(--mint);
-  --color-rose: var(--rose);
-  --color-lilac: var(--lilac);
 
   --radius-sm: var(--radius);
   --radius-md: var(--radius);

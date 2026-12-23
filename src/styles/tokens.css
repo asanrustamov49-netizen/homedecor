@@ -21,12 +21,10 @@
   --footer: #073d29;
   --footer-foreground: #ffffff;
   --radius: 10px;
+  /* The bar with links at the bottom of a phone. */
+  --phone-bar: calc(57px + env(safe-area-inset-bottom));
 
-  /* Felt colours of a shyrdak carpet: large flat areas only, never text. */
+  /* Small marks only, never text. */
   --saffron: #ffc530;
-  --sky: #a9dcf2;
-  --poppy: #ff7a5c;
   --mint: #a5e3bd;
-  --rose: #ffc2d4;
-  --lilac: #cfc4ff;
 }

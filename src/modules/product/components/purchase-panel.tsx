@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Banknote, Truck } from "lucide-react";
+import { Banknote, Check, Truck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
@@ -79,13 +79,21 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
         )}
       </div>
 
-      <p role="status" className="text-sm">
+      <p role="status" className="flex items-center gap-2 text-sm font-medium">
+        {inStock && (
+          <Check
+            aria-hidden
+            className="size-4.5 text-primary"
+            strokeWidth={2.5}
+          />
+        )}
         {inStock ? t("inStock") : t("outOfStock")}
       </p>
 
       <AddToCart
         key={selected.id}
         variantId={selected.id}
+        price={selected.price}
         maxQuantity={Math.min(selected.stockQuantity, MAX_QUANTITY)}
       />
 

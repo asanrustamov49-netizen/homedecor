@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requirePageUser } from "@/lib/auth/access";
 import { CheckoutForm } from "@/modules/orders/components/checkout-form";
+import { OrderSteps } from "@/modules/orders/components/order-steps";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Checkout");
@@ -19,8 +20,9 @@ export default async function CheckoutPage() {
   const t = await getTranslations("Checkout");
 
   return (
-    <div className="page-container py-10 lg:py-14">
-      <h1 className="mb-10 text-3xl lg:text-5xl">{t("title")}</h1>
+    <div className="page-container py-6 lg:py-10">
+      <OrderSteps current="checkout" />
+      <h1 className="mb-6 text-3xl lg:mb-10 lg:text-5xl">{t("title")}</h1>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <CheckoutContent />
       </Suspense>

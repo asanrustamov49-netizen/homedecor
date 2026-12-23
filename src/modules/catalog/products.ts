@@ -194,6 +194,13 @@ export function listFeaturedProducts(limit: number): Promise<ProductCard[]> {
   );
 }
 
+export async function getProductCard(
+  slug: string,
+): Promise<ProductCard | null> {
+  const [card] = await selectCards("p.slug = $1", [slug], "");
+  return card ?? null;
+}
+
 export function listRelatedProducts(
   productId: number,
   limit: number,

@@ -2,7 +2,13 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
@@ -28,6 +34,43 @@ function countActive(filters: CatalogFilters) {
     filters.color.length +
     Number(filters.inStock) +
     Number(filters.priceMin !== undefined || filters.priceMax !== undefined)
+  );
+}
+
+type FilterChipProps = {
+  name: string;
+  value: string;
+  isChecked: boolean;
+  swatch?: string;
+  children: ReactNode;
+};
+
+/** A checkbox that looks like a button and is as easy to hit. */
+function FilterChip({
+  name,
+  value,
+  isChecked,
+  swatch,
+  children,
+}: FilterChipProps) {
+  return (
+    <label className="relative flex min-h-11 items-center gap-2 rounded-full border border-input px-3.5 text-sm transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:min-h-9 lg:px-3">
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        defaultChecked={isChecked}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+      {swatch && (
+        <span
+          aria-hidden
+          className="size-4 rounded-full border border-input"
+          style={{ backgroundColor: swatch }}
+        />
+      )}
+      {children}
+    </label>
   );
 }
 
@@ -97,7 +140,7 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
     >
       {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
-      <div className="grid gap-3 min-[480px]:grid-cols-2 lg:grid-cols-1">
+      <div className="grid grid-cols-[auto_1fr] gap-3 lg:grid-cols-1">
         <Button
           type="button"
           variant="outline"
@@ -164,40 +207,36 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">{t("material")}</legend>
-          {options.materials.map((material) => (
-            <label key={material} className="flex min-h-9 items-center gap-3">
-              <input
-                type="checkbox"
+          <legend className="mb-3 text-sm font-medium">{t("material")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {options.materials.map((material) => (
+              <FilterChip
+                key={material}
                 name="material"
                 value={material}
-                defaultChecked={filters.material.includes(material)}
-                className="size-4.5 accent-primary"
-              />
-              {materialName(material)}
-            </label>
-          ))}
+                isChecked={filters.material.includes(material)}
+              >
+                {materialName(material)}
+              </FilterChip>
+            ))}
+          </div>
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">{t("color")}</legend>
-          {options.colors.map((color) => (
-            <label key={color} className="flex min-h-9 items-center gap-3">
-              <input
-                type="checkbox"
+          <legend className="mb-3 text-sm font-medium">{t("color")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {options.colors.map((color) => (
+              <FilterChip
+                key={color}
                 name="color"
                 value={color}
-                defaultChecked={filters.color.includes(color)}
-                className="size-4.5 accent-primary"
-              />
-              <span
-                aria-hidden
-                className="size-4 rounded-full border border-input"
-                style={{ backgroundColor: COLOR_SWATCHES[color] }}
-              />
-              {colorName(color)}
-            </label>
-          ))}
+                isChecked={filters.color.includes(color)}
+                swatch={COLOR_SWATCHES[color]}
+              >
+                {colorName(color)}
+              </FilterChip>
+            ))}
+          </div>
         </fieldset>
 
         <Button

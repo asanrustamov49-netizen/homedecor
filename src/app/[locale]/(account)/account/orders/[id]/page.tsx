@@ -6,6 +6,7 @@ import { orNotFound } from "@/lib/http/page-errors";
 import { parseId } from "@/lib/http/params";
 import { Link } from "@/lib/i18n/navigation";
 import { OrderDetails } from "@/modules/orders/components/order-details";
+import { OrderSteps } from "@/modules/orders/components/order-steps";
 import { OrderStatus } from "@/modules/orders/components/order-status";
 import { getOrder } from "@/modules/orders/orders";
 
@@ -28,7 +29,12 @@ export default async function OrderPage({
 
   return (
     <div className="grid content-start gap-8">
-      {created === "1" && <Notice>{t("created")}</Notice>}
+      {created === "1" && (
+        <div>
+          <OrderSteps current="done" />
+          <Notice>{t("created")}</Notice>
+        </div>
+      )}
       <div>
         <Link
           href="/account/orders"

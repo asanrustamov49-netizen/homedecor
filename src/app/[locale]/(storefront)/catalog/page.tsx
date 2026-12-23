@@ -30,7 +30,9 @@ export default async function CatalogPage({
     <div className="page-container py-6 lg:py-8">
       <Breadcrumbs items={[]} />
       <h1 className="text-3xl lg:text-5xl">{t("title")}</h1>
-      <p className="mt-3 max-w-xl text-muted-foreground">{t("description")}</p>
+      <p className="mt-3 hidden max-w-xl text-muted-foreground sm:block">
+        {t("description")}
+      </p>
       <CategoryNav />
       <Suspense fallback={<CatalogResultsSkeleton />}>
         <CatalogResults basePath="/catalog" searchParams={searchParams} />

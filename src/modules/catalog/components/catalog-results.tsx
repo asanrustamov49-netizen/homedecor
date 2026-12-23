@@ -38,12 +38,12 @@ export async function CatalogResults({
       <FilterForm filters={filters} options={options} total={result.total} />
       <section aria-label={t("results")}>
         <h2 className="sr-only">{t("results")}</h2>
-        <p role="status" className="mb-6 text-sm text-muted-foreground">
+        <p role="status" className="mb-4 font-medium">
           {t("found", { count: result.total })}
         </p>
         <ActiveFilters basePath={basePath} params={params} filters={filters} />
         {result.items.length > 0 ? (
-          <ProductGrid products={result.items} preloadCount={4} />
+          <ProductGrid products={result.items} preloadCount={3} besideFilters />
         ) : (
           <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
             <Button asChild variant="outline">
@@ -91,7 +91,7 @@ export function CatalogResultsSkeleton() {
       </div>
       <div>
         <Skeleton className="mb-6 h-5 w-24" />
-        <ProductGridSkeleton count={12} />
+        <ProductGridSkeleton count={12} besideFilters />
       </div>
     </div>
   );

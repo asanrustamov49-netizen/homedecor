@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,6 +8,7 @@ import { getAlternates } from "@/lib/i18n/alternates";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { listCategories } from "@/modules/catalog/categories";
+import { PhotoTag } from "@/modules/catalog/components/photo-tag";
 import {
   ProductGrid,
   ProductGridSkeleton,
@@ -17,15 +17,7 @@ import { listFeaturedProducts } from "@/modules/catalog/products";
 
 const FEATURED_COUNT = 8;
 const HERO_PHOTO =
-  "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?fm=jpg&q=80&w=1600&h=1200&fit=crop";
-const CATEGORY_COLORS = [
-  "bg-mint",
-  "bg-sky",
-  "bg-saffron",
-  "bg-rose",
-  "bg-poppy",
-  "bg-lilac",
-];
+  "https://images.unsplash.com/photo-1616046229478-9901c5536a45?fm=jpg&q=80&w=2400&h=1344&fit=crop";
 /** Whole soms, as in the price filter. */
 const BUDGETS: { min: number; max?: number }[] = [
   { min: 0, max: 10_000 },
@@ -87,53 +79,49 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="overflow-hidden bg-saffron">
-        <div className="page-container grid gap-6 pt-8 lg:grid-cols-[6fr_5fr] lg:gap-12 lg:pt-10">
-          <div className="grid content-center justify-items-start gap-4 lg:gap-6 lg:pb-10">
-            <h1 className="text-3xl leading-[1.1] sm:text-5xl xl:text-6xl">
-              {t("heroTitle")}
-            </h1>
-            <p className="hidden max-w-md text-lg sm:block">{t("heroText")}</p>
-            <Button asChild className="min-h-13 px-8 text-base">
-              <Link href="/catalog">{t("heroAction")}</Link>
-            </Button>
-          </div>
-          <div className="relative aspect-2/1 self-end overflow-hidden rounded-t-full lg:aspect-8/5 bg-muted">
-            <Photo
-              src={HERO_PHOTO}
-              alt={t("heroPhoto")}
-              sizes="(min-width: 1360px) 580px, (min-width: 1024px) 43vw, 100vw"
-              preload
-            />
-          </div>
+      <section className="relative bg-footer text-footer-foreground md:h-[clamp(420px,62vh,min(640px,52vw))] md:overflow-hidden">
+        {/* The box keeps the proportions of the photo, so the tag never moves
+            off the product. */}
+        <div className="relative aspect-25/14 md:absolute md:inset-x-0 md:bottom-0">
+          <Photo src={HERO_PHOTO} alt={t("heroPhoto")} sizes="100vw" preload />
+          <div
+            aria-hidden
+            className="absolute inset-0 hidden bg-linear-to-r from-footer/95 from-10% via-footer/75 via-45% to-transparent to-75% md:block"
+          />
+          <Suspense fallback={null}>
+            <PhotoTag slug="sideboard-arslanbob" left={56} top={63} />
+          </Suspense>
+        </div>
+        <div className="page-container relative grid content-center justify-items-start gap-4 pt-5 pb-12 md:h-full md:gap-6 md:pt-0 md:pb-24">
+          <h1 className="max-w-xl text-3xl leading-[1.1] md:text-4xl lg:text-5xl xl:max-w-2xl xl:text-6xl">
+            {t("heroTitle")}
+          </h1>
+          <p className="hidden max-w-md sm:block md:max-w-xs lg:max-w-sm lg:text-lg xl:max-w-md">
+            {t("heroText")}
+          </p>
+          <Button
+            asChild
+            className="min-h-13 bg-white px-8 text-base text-primary hover:bg-accent"
+          >
+            <Link href="/catalog">{t("heroAction")}</Link>
+          </Button>
         </div>
       </section>
 
-      <section className="page-container pt-8 lg:pt-12">
-        <SectionHeading
-          title={t("categoriesTitle")}
-          href="/catalog"
-          link={t("allProducts")}
-        />
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-6 lg:gap-x-4">
+      <section className="page-container relative z-10 -mt-7 md:-mt-20">
+        <h2 className="sr-only">{t("categoriesTitle")}</h2>
+        <ul className="-mx-2 grid grid-cols-3 gap-x-3 gap-y-4 rounded-lg bg-background p-3 sm:mx-0 md:grid-cols-6 md:gap-x-5 md:rounded-xl md:p-6">
           {categories
             .filter((category) => category.parentId === null)
-            .map((category, index) => (
+            .map((category) => (
               <li key={category.id} className="group relative">
-                <div
-                  className={cn(
-                    "rounded-lg px-2.5 pt-3 sm:px-4 sm:pt-5",
-                    CATEGORY_COLORS[index % CATEGORY_COLORS.length],
-                  )}
-                >
-                  <div className="relative aspect-4/5 overflow-hidden rounded-t-full bg-muted">
-                    <Photo
-                      src={category.imageUrl}
-                      alt=""
-                      sizes="(min-width: 1024px) 180px, 30vw"
-                      className="transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
+                <div className="relative aspect-4/3 overflow-hidden rounded-md bg-muted md:rounded-lg">
+                  <Photo
+                    src={category.imageUrl}
+                    alt=""
+                    sizes="(min-width: 1024px) 190px, 30vw"
+                    className="transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
                 <h3 className="mt-2 text-sm underline-offset-4 group-hover:underline lg:text-base">
                   <Link
@@ -146,7 +134,7 @@ export default async function HomePage() {
               </li>
             ))}
         </ul>
-        <div className="mt-10 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           <h2 className="mr-3 w-full text-lg sm:w-auto">{t("budgetTitle")}</h2>
           <ul className="flex flex-wrap gap-2">
             {BUDGETS.map(({ min, max }) => (

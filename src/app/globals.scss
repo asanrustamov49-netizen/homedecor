@@ -69,15 +69,23 @@
   }
 }
 
-// Sections below the first screen are laid out only when they come close.
-// Room for the bar with links at the bottom of a phone.
-.site-footer {
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+// Room for the bars at the bottom of a phone: links and, on a product page,
+// the price with the button.
+@media (max-width: 1023.98px) {
+  .site-footer {
+    padding-bottom: calc(var(--phone-bar) + 8px);
+  }
 
-  @media (min-width: 1024px) {
-    padding-bottom: 0;
+  html:has(.buy-bar) {
+    scroll-padding-bottom: calc(var(--phone-bar) + 140px);
+
+    .site-footer {
+      padding-bottom: calc(var(--phone-bar) + 140px);
+    }
   }
 }
+
+// Sections below the first screen are laid out only when they come close.
 
 .lazy-section {
   content-visibility: auto;

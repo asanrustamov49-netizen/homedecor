@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { Banknote } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -9,6 +10,7 @@ import type { z } from "zod";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { FormError, FormField } from "@/components/shared/form-field";
+import { Photo } from "@/components/shared/photo";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +25,9 @@ import type { Order } from "../orders";
 import { checkoutSchema } from "../schemas";
 
 type CheckoutFormProps = { customerName: string; phone: string };
+
+/** Spelled the same in both languages. */
+const CAPITAL = "Бишкек";
 
 const FIELDS = [
   "customerName",
@@ -67,7 +72,15 @@ function CheckoutFields({
   // One key per attempt: after a lost connection a repeated request returns
   // the order that was already created instead of a second one.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const { register, handleSubmit, setError, control, formState } = useForm<
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setValue,
+    getValues,
+    control,
+    formState,
+  } = useForm<
     z.input<typeof checkoutSchema>,
     unknown,
     z.output<typeof checkoutSchema>
@@ -76,7 +89,7 @@ function CheckoutFields({
     defaultValues: {
       customerName,
       phone,
-      city: "",
+      city: CAPITAL,
       address: "",
       deliveryMethod: "bishkek",
       comment: "",
@@ -89,6 +102,16 @@ function CheckoutFields({
   const hasShortage = cart.items.some(
     (line) => line.quantity > line.maxQuantity,
   );
+
+  /** The delivery method already tells the city, so nobody types it twice. */
+  function fillCity(method: string) {
+    const city = getValues("city");
+    if (method === "bishkek" && city === "") {
+      setValue("city", CAPITAL);
+    } else if (method !== "bishkek" && city === CAPITAL) {
+      setValue("city", "");
+    }
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -156,7 +179,9 @@ function CheckoutFields({
                 <input
                   type="radio"
                   value={method}
-                  {...register("deliveryMethod")}
+                  {...register("deliveryMethod", {
+                    onChange: (event) => fillCity(event.target.value),
+                  })}
                   className="size-4.5 accent-primary"
                 />
                 <span className="flex-1">{t(`methods.${method}`)}</span>
@@ -195,15 +220,24 @@ function CheckoutFields({
 
         <section>
           <h2 className="mb-3 text-xl">{t("payment")}</h2>
-          <p>{t("cashOnDelivery")}</p>
+          <p className="flex items-center gap-3 rounded-sm bg-secondary px-4 py-3.5">
+            <Banknote aria-hidden className="size-5" strokeWidth={1.75} />
+            {t("cashOnDelivery")}
+          </p>
         </section>
       </div>
 
-      <section className="grid gap-5 self-start bg-secondary p-6 lg:p-8">
+      <section className="grid gap-5 self-start rounded-lg bg-secondary p-5 lg:sticky lg:top-32 lg:p-8">
         <h2 className="text-xl">{t("order")}</h2>
         <ul className="grid gap-3 text-sm">
           {cart.items.map((line) => (
-            <li key={line.variantId} className="flex justify-between gap-4">
+            <li
+              key={line.variantId}
+              className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3"
+            >
+              <span className="relative aspect-square overflow-hidden rounded-sm bg-muted">
+                <Photo src={line.imageUrl} alt="" sizes="56px" />
+              </span>
               <span>
                 {line.name[locale]} × {line.quantity}
                 {line.quantity > line.maxQuantity && (
@@ -218,7 +252,7 @@ function CheckoutFields({
             </li>
           ))}
         </ul>
-        <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-foreground/15 pt-4 tabular-nums">
+        <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-foreground/15 pt-4 tabular-nums [&>dd]:text-right">
           <dt>{t("subtotal")}</dt>
           <dd>{formatPrice(cart.subtotal)}</dd>
           <dt>{t("deliveryCost")}</dt>
@@ -231,7 +265,11 @@ function CheckoutFields({
             <Link href="/cart">{t("fixCart")}</Link>
           </Button>
         ) : (
-          <Button type="submit" disabled={isSubmitting || isSubmitSuccessful}>
+          <Button
+            type="submit"
+            disabled={isSubmitting || isSubmitSuccessful}
+            className="min-h-13 text-base"
+          >
             {isSubmitting ? t("sending") : t("submit")}
           </Button>
         )}

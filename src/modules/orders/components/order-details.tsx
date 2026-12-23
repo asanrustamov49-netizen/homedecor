@@ -30,7 +30,7 @@ export function OrderDetails({ order }: { order: Order }) {
               key={item.id}
               className="grid grid-cols-[5rem_1fr_auto] items-center gap-4 border-b border-border py-4"
             >
-              <div className="relative aspect-4/3 overflow-hidden bg-muted">
+              <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-muted">
                 <Photo src={item.imageUrl} alt="" sizes="80px" />
               </div>
               <div>
@@ -44,7 +44,7 @@ export function OrderDetails({ order }: { order: Order }) {
             </li>
           ))}
         </ul>
-        <dl className="mt-4 ml-auto grid max-w-xs grid-cols-[1fr_auto] gap-y-1.5 tabular-nums">
+        <dl className="mt-4 ml-auto grid max-w-xs grid-cols-[1fr_auto] gap-y-1.5 tabular-nums [&>dd]:text-right">
           <dt>{checkout("subtotal")}</dt>
           <dd>{formatPrice(order.subtotal)}</dd>
           <dt>{checkout("deliveryCost")}</dt>

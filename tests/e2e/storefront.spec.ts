@@ -96,6 +96,28 @@ test("a product is three clicks away from the home page", async ({ page }) => {
   await expect(page.getByText("В корзине: 1 шт.")).toBeVisible();
 });
 
+test("the price on the room photo leads to that product", async ({ page }) => {
+  await page.goto("/ru");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Комод «Арсланбоб» 58.900 сом/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/product\/sideboard-arslanbob$/);
+});
+
+test("the buy button is on the first screen of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/ru/product/sofa-arashan");
+  const button = page.getByRole("button", { name: "В корзину" });
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await button.click();
+  await page.getByRole("link", { name: "Перейти в корзину" }).click();
+  await expect(
+    page.getByRole("link", { name: "Оформить заказ" }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
 test("search suggests products by colour while typing", async ({ page }) => {
   await page.goto("/ru");
   const search = page.getByRole("search");

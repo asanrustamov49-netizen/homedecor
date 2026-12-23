@@ -33,7 +33,7 @@ export async function Header({
       >
         {t("skipToContent")}
       </a>
-      <div className="page-container flex flex-wrap items-center gap-x-3 pt-1 pb-2 lg:flex-nowrap lg:gap-x-8 lg:py-1.5">
+      <div className="page-container flex flex-wrap items-center pt-1 pb-2 min-[360px]:gap-x-3 lg:flex-nowrap lg:gap-x-8 lg:py-1.5">
         <Logo />
         <div className="order-last w-full lg:order-none lg:flex-1">
           {search}
@@ -46,7 +46,7 @@ export async function Header({
         {/* One set of links: a bar at the bottom of a phone, icons on desktop. */}
         <nav
           aria-label={t("shortcuts")}
-          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:border-0 lg:pb-0"
+          className="fixed inset-x-0 bottom-0 z-30 flex h-(--phone-bar) border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:h-auto lg:border-0 lg:pb-0"
         >
           <IconLink
             href="/"

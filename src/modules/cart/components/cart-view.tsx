@@ -20,6 +20,8 @@ import { useGuestCart } from "../guest-cart";
 import { mergeGuestCart } from "../merge-guest-data";
 import { useCart, useCartChange } from "../use-cart";
 
+type CartViewProps = { deliveryNote: string };
+
 function CartRow({ line }: { line: CartLine }) {
   const t = useTranslations("Cart");
   const colorName = useTranslations("Colors");
@@ -43,7 +45,7 @@ function CartRow({ line }: { line: CartLine }) {
               {name}
             </Link>
           </h2>
-          <p className="tabular-nums">
+          <p className="text-lg font-semibold tabular-nums">
             {formatPrice(line.price * line.quantity)}
           </p>
         </div>
@@ -143,7 +145,7 @@ function UnmergedCart() {
   );
 }
 
-function CartContent() {
+function CartContent({ deliveryNote }: CartViewProps) {
   const t = useTranslations("Cart");
   const { data: cart, isError, refetch } = useCart();
 
@@ -168,19 +170,19 @@ function CartContent() {
   );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-16">
+    <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[1fr_24rem] lg:gap-16">
       <ul className="border-t border-border">
         {cart.items.map((line) => (
           <CartRow key={line.variantId} line={line} />
         ))}
       </ul>
-      <section className="grid gap-5 self-start rounded-lg bg-secondary p-6 lg:p-8">
-        <h2 className="text-xl">{t("summary")}</h2>
+      <section className="sticky bottom-(--phone-bar) z-10 -mx-5 grid gap-2.5 border-t border-border bg-secondary px-5 py-3 lg:top-32 lg:bottom-auto lg:mx-0 lg:gap-5 lg:self-start lg:rounded-lg lg:border-0 lg:p-8">
+        <h2 className="sr-only text-xl lg:not-sr-only">{t("summary")}</h2>
         <p className="flex justify-between gap-4 text-lg tabular-nums">
           <span>{t("subtotal")}</span>
-          <span>{formatPrice(cart.subtotal)}</span>
+          <span className="font-semibold">{formatPrice(cart.subtotal)}</span>
         </p>
-        <p className="text-sm text-muted-foreground">{t("deliveryLater")}</p>
+        <p className="text-sm text-muted-foreground">{deliveryNote}</p>
         {canOrder ? (
           <Button asChild>
             <Link href="/checkout">{t("checkout")}</Link>
@@ -198,11 +200,11 @@ function CartContent() {
   );
 }
 
-export function CartView() {
+export function CartView({ deliveryNote }: CartViewProps) {
   return (
     <>
       <UnmergedCart />
-      <CartContent />
+      <CartContent deliveryNote={deliveryNote} />
     </>
   );
 }
