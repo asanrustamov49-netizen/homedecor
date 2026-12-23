@@ -12,8 +12,10 @@ import {
   deleteCategory,
   updateCategory,
 } from "@/modules/catalog/manage-categories";
+import { changeOrderStatus } from "@/modules/orders/change-status";
 import { createOrder } from "@/modules/orders/create-order";
-import { getOrder } from "@/modules/orders/orders";
+import { getLastDelivery } from "@/modules/orders/last-delivery";
+import { getOrder, listOrders } from "@/modules/orders/orders";
 import { getShopSummary } from "@/modules/orders/summary";
 import {
   productInputSchema,
@@ -27,6 +29,7 @@ import {
 } from "@/modules/product/images";
 import {
   archiveProduct,
+  countProductsByState,
   createProduct,
   getEditableProduct,
   listAdminProducts,
@@ -36,7 +39,7 @@ import { getProductBySlug } from "@/modules/product/product";
 import { resetDatabase } from "./helpers";
 import { clearCookies, jsonRequest } from "./request-mocks";
 
-const CUSTOMER = 1;
+const [CUSTOMER, ADMIN] = [1, 2];
 const UPLOADS = "node_modules/.cache/homedecor-uploads";
 
 const category = (slug: string, parentId: number | null = null) =>
@@ -350,6 +353,57 @@ it("summarizes orders and low stock", async () => {
   await orderPieces(1, 3);
   expect(await getShopSummary()).toMatchObject({
     ordersByStatus: { pending: 1 },
+    sales: [
+      { days: 1, count: 1 },
+      { days: 7, count: 1 },
+      { days: 30, count: 1 },
+    ],
     lowStock: [{ sku: "T-1", stockQuantity: 2 }],
+  });
+});
+
+it("counts sales without cancelled and old orders", async () => {
+  await createProduct(product());
+  await orderPieces(1, 1);
+  const old = await orderPieces(1, 1);
+  await query(
+    "UPDATE orders SET created_at = now() - interval '10 days' WHERE id = $1",
+    [old.id],
+  );
+  const cancelled = await orderPieces(1, 1);
+  await changeOrderStatus(cancelled.id, "cancelled", ADMIN);
+
+  const { sales } = await getShopSummary();
+  expect(sales.map(({ count }) => count)).toEqual([1, 1, 2]);
+  expect(sales[2].total).toBe(sales[0].total * 2);
+});
+
+it("finds products by state", async () => {
+  const page = { page: 1, limit: 20 };
+  const { id } = await createProduct(product());
+  expect(await countProductsByState()).toEqual({ all: 1, low: 0, hidden: 0 });
+  await orderPieces(1, 3);
+  expect((await listAdminProducts("", page, "low")).total).toBe(1);
+
+  await archiveProduct(id);
+  expect(await countProductsByState()).toEqual({ all: 1, low: 0, hidden: 1 });
+  expect((await listAdminProducts("", page, "hidden")).items[0].id).toBe(id);
+});
+
+it("lists open orders from the oldest", async () => {
+  await createProduct(product());
+  expect(await getLastDelivery(CUSTOMER)).toBeNull();
+  const first = await orderPieces(1, 1);
+  const second = await orderPieces(1, 1);
+  const cancelled = await orderPieces(1, 1);
+  await changeOrderStatus(cancelled.id, "cancelled", ADMIN);
+
+  const open = await listOrders({ isOpen: true }, { page: 1, limit: 20 });
+  expect(open.items.map(({ id }) => id)).toEqual([first.id, second.id]);
+  expect(await getLastDelivery(CUSTOMER)).toEqual({
+    phone: "+996555123456",
+    city: "Бишкек",
+    address: "ул. Токтогула, 1",
+    deliveryMethod: "bishkek",
   });
 });

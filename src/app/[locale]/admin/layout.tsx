@@ -61,7 +61,7 @@ export default async function AdminLayout({
           <div className="max-lg:hidden">
             <LogoutButton
               variant="ghost"
-              className="rounded-md px-3 font-normal hover:bg-white/15"
+              className="justify-start gap-3 rounded-md px-3 font-normal hover:bg-white/15"
             />
           </div>
         </div>

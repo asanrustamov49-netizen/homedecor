@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
 import { FormError } from "@/components/shared/form-field";
@@ -43,6 +44,7 @@ export function LogoutButton({
         disabled={isPending}
         onClick={logout}
       >
+        <LogOut aria-hidden className="size-5" strokeWidth={1.75} />
         {t("logout")}
       </Button>
       <FormError code={errorCode} />

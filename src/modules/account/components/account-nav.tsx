@@ -1,13 +1,15 @@
 "use client";
 
 import { cn } from "cn";
+import { Heart, House, Package, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 
 const LINKS = [
-  { href: "/account", label: "overview" },
-  { href: "/account/orders", label: "orders" },
-  { href: "/account/profile", label: "profile" },
+  { href: "/account", label: "overview", Icon: House },
+  { href: "/account/orders", label: "orders", Icon: Package },
+  { href: "/favorites", label: "favorites", Icon: Heart },
+  { href: "/account/profile", label: "profile", Icon: UserRound },
 ] as const;
 
 function isCurrent(pathname: string, href: string) {
@@ -23,19 +25,20 @@ export function AccountNav() {
 
   return (
     <nav aria-label={t("title")}>
-      <ul className="flex gap-2 overflow-x-auto lg:grid">
-        {LINKS.map(({ href, label }) => (
+      <ul className="grid grid-cols-4 gap-1 lg:grid-cols-1">
+        {LINKS.map(({ href, label, Icon }) => (
           <li key={href}>
             <Link
               href={href}
               aria-current={isCurrent(pathname, href) ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center rounded-sm px-4 text-sm whitespace-nowrap",
+                "grid min-h-14 content-center justify-items-center gap-1 rounded-md text-xs transition-colors sm:text-sm lg:flex lg:min-h-11 lg:items-center lg:justify-start lg:gap-3 lg:px-3 lg:text-base",
                 isCurrent(pathname, href)
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-accent",
+                  ? "bg-accent font-medium text-primary"
+                  : "hover:bg-secondary",
               )}
             >
+              <Icon aria-hidden className="size-5" strokeWidth={1.75} />
               {t(label)}
             </Link>
           </li>

@@ -53,6 +53,8 @@ export type OrderPage = {
 type OrderFilter = {
   userId?: number;
   status?: OrderStatus;
+  /** Only orders the shop still works on, the oldest first. */
+  isOpen?: boolean;
   /** Part of an order number, a phone or a customer name. */
   q?: string;
 };
@@ -75,7 +77,7 @@ function withIsoDate<Row extends { createdAt: Date }>(row: Row) {
 }
 
 export async function listOrders(
-  { userId, status, q }: OrderFilter,
+  { userId, status, isOpen, q }: OrderFilter,
   { page, limit }: { page: number; limit: number },
 ): Promise<OrderPage> {
   const params: unknown[] = [];
@@ -88,6 +90,9 @@ export async function listOrders(
   if (status) {
     conditions.push(`o.status = ${bind(status)}`);
   }
+  if (isOpen) {
+    conditions.push("o.status NOT IN ('delivered', 'cancelled')");
+  }
   if (q) {
     const pattern = bind(`%${q.replace(/[\\%_]/g, "\\$&")}%`);
     conditions.push(`(o.order_number ILIKE ${pattern}
@@ -95,6 +100,7 @@ export async function listOrders(
   }
 
   const where = conditions.join(" AND ");
+  const direction = isOpen ? "ASC" : "DESC";
   const [[{ total }], rows] = await Promise.all([
     query<{ total: number }>(
       `SELECT count(*) AS total FROM orders o WHERE ${where}`,
@@ -102,7 +108,7 @@ export async function listOrders(
     ),
     query<WithDate<OrderSummary>>(
       `SELECT ${SUMMARY_COLUMNS} FROM orders o WHERE ${where}
-       ORDER BY o.created_at DESC, o.id DESC
+       ORDER BY o.created_at ${direction}, o.id ${direction}
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, limit, (page - 1) * limit],
     ),

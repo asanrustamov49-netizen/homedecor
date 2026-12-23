@@ -1,35 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { FormError } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/http/client";
-import { useRouter } from "@/lib/i18n/navigation";
 import { getNextStatuses, type OrderStatus } from "../status";
+import { useChangeStatus } from "../use-change-status";
 
 type StatusActionsProps = { orderId: number; status: OrderStatus };
 
 export function StatusActions({ orderId, status }: StatusActionsProps) {
   const t = useTranslations("Admin");
-  const router = useRouter();
-  const [isPending, setIsPending] = useState(false);
-  const [errorCode, setErrorCode] = useState<string>();
+  const { change, isPending, errorCode } = useChangeStatus(orderId);
   const next = getNextStatuses(status);
-
-  async function change(toStatus: OrderStatus) {
-    setIsPending(true);
-    setErrorCode(undefined);
-    try {
-      await api.patch(`/admin/orders/${orderId}/status`, { status: toStatus });
-    } catch (error) {
-      setErrorCode(error instanceof ApiError ? error.code : "network_error");
-    }
-    // After a conflict the page shows the status set by somebody else.
-    router.refresh();
-    setIsPending(false);
-  }
 
   return (
     <div className="grid gap-3">

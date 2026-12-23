@@ -5,6 +5,7 @@ import { getUniqueViolation, isReferencedError } from "@/lib/db/errors";
 import { AppError } from "@/lib/http/app-error";
 import type { LocalizedText } from "@/lib/i18n/localized";
 import { revalidateCatalog } from "@/modules/catalog/revalidate";
+import { LOW_STOCK } from "./low-stock";
 import type { ProductInput, VariantInput } from "./admin-schemas";
 import type { ProductImage } from "./product";
 
@@ -29,13 +30,37 @@ export type EditableProduct = Omit<ProductInput, "variants"> & {
   images: ProductImage[];
 };
 
+export const PRODUCT_STATES = ["all", "low", "hidden"] as const;
+export type ProductState = (typeof PRODUCT_STATES)[number];
+
+const STATE_CONDITIONS: Record<ProductState, string> = {
+  all: "true",
+  low: `p.is_active AND EXISTS (
+    SELECT 1 FROM product_variants WHERE product_id = p.id
+    AND is_active AND stock_quantity <= ${LOW_STOCK})`,
+  hidden: "NOT p.is_active",
+};
+
+export async function countProductsByState(): Promise<
+  Record<ProductState, number>
+> {
+  const columns = PRODUCT_STATES.map(
+    (state) => `count(*) FILTER (WHERE ${STATE_CONDITIONS[state]}) AS ${state}`,
+  );
+  const [counts] = await query<Record<ProductState, number>>(
+    `SELECT ${columns.join(", ")} FROM products p`,
+  );
+  return counts;
+}
+
 /** Products of any status, new ones first. */
 export async function listAdminProducts(
   q: string,
   { page, limit }: { page: number; limit: number },
+  state: ProductState = "all",
 ) {
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const where = `($1 = '%%' OR p.search_text ILIKE $1 OR p.slug ILIKE $1
+  const where = `${STATE_CONDITIONS[state]} AND ($1 = '%%' OR p.search_text ILIKE $1 OR p.slug ILIKE $1
     OR EXISTS (SELECT 1 FROM product_variants
                WHERE product_id = p.id AND sku ILIKE $1))`;
   const [[{ total }], rows] = await Promise.all([

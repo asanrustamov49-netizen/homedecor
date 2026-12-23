@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { register } from "./helpers";
+import { expectAccessible, register } from "./helpers";
 
 const CUSHION = "/ru/product/cushion-kyrchyn";
 
@@ -47,10 +47,15 @@ test("a guest fills the cart, signs up and orders", async ({ page }) => {
   await expect(page.getByText("Заказ принят")).toBeVisible();
   await expect(page.getByRole("main")).toContainText("4 300");
 
-  await page
-    .getByRole("navigation", { name: "Личный кабинет" })
-    .getByRole("link", { name: "Заказы" })
-    .click();
+  const sections = page.getByRole("navigation", { name: "Личный кабинет" });
+  await sections.getByRole("link", { name: "Обзор" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Здравствуйте, Айбек" }),
+  ).toBeVisible();
+  await expect(page.getByRole("list", { name: "Этапы заказа" })).toBeVisible();
+  await expect(page.getByText("Адрес прошлой доставки")).toBeVisible();
+  await expectAccessible(page);
+  await sections.getByRole("link", { name: "Заказы" }).click();
   await expect(page.getByRole("link", { name: /^HD-\d+$/ })).toHaveCount(1);
   await expect(
     page.getByRole("link", { name: "Корзина", exact: true }),
@@ -150,4 +155,21 @@ test("the cart works while localStorage is blocked", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Подушка «Кырчын»" }),
   ).toBeVisible();
+});
+
+test("the next order remembers the phone and the address", async ({ page }) => {
+  await register(page);
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByText("Выберите что-нибудь для дома")).toBeVisible();
+  await expectAccessible(page);
+  await addToCart(page);
+  await page.goto("/ru/checkout");
+  await fillCheckout(page);
+  await submit(page).click();
+  await expect(page).toHaveURL(/\/account\/orders\/\d+\?created=1$/);
+
+  await addToCart(page);
+  await page.goto("/ru/checkout");
+  await expect(page.getByLabel("Телефон")).toHaveValue("+996555123456");
+  await expect(page.getByLabel("Адрес")).toHaveValue("ул. Токтогула, 1");
 });

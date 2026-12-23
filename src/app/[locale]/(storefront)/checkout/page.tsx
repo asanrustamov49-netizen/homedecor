@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requirePageUser } from "@/lib/auth/access";
 import { CheckoutForm } from "@/modules/orders/components/checkout-form";
+import { getLastDelivery } from "@/modules/orders/last-delivery";
 import { OrderSteps } from "@/modules/orders/components/order-steps";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function CheckoutContent() {
   const user = await requirePageUser("/checkout");
-  return <CheckoutForm customerName={user.name} phone={user.phone ?? ""} />;
+  const lastDelivery = await getLastDelivery(user.id);
+
+  return (
+    <CheckoutForm
+      customerName={user.name}
+      phone={user.phone ?? lastDelivery?.phone ?? ""}
+      lastDelivery={lastDelivery}
+    />
+  );
 }
 
 export default async function CheckoutPage() {

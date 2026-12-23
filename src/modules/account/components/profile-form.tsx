@@ -12,10 +12,12 @@ import { Notice } from "@/components/ui/notice";
 import type { User } from "@/lib/auth/session";
 import { api } from "@/lib/http/client";
 import { setFormError } from "@/lib/http/form-error";
+import { useRouter } from "@/lib/i18n/navigation";
 import { profileSchema } from "../schemas";
 
 export function ProfileForm({ user }: { user: User }) {
   const t = useTranslations("Account");
+  const router = useRouter();
   const [isSaved, setIsSaved] = useState(false);
   const { register, handleSubmit, setError, reset, formState } = useForm<
     z.input<typeof profileSchema>,
@@ -33,6 +35,8 @@ export function ProfileForm({ user }: { user: User }) {
       const { data } = await api.patch<User>("/account/profile", values);
       reset({ name: data.name, phone: data.phone ?? "" });
       setIsSaved(true);
+      // The card next to the form shows the name too.
+      router.refresh();
     } catch (error) {
       setFormError(error, ["name", "phone"], setError);
     }
@@ -43,7 +47,7 @@ export function ProfileForm({ user }: { user: User }) {
       method="post"
       noValidate
       onSubmit={onSubmit}
-      className="grid max-w-md gap-5"
+      className="grid items-start gap-5 sm:grid-cols-2 [&>[role]]:col-span-full"
     >
       <FormError code={errors.root?.message} />
       {isSaved && <Notice>{t("saved")}</Notice>}
@@ -72,7 +76,7 @@ export function ProfileForm({ user }: { user: User }) {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="justify-self-start"
+        className="col-span-full justify-self-start"
       >
         {t("save")}
       </Button>

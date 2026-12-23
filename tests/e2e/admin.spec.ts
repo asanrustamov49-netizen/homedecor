@@ -142,9 +142,13 @@ test("an administrator adds a product and delivers an order", async ({
   await page.goto("/ru/admin/orders");
   await page.getByLabel("Номер, телефон или имя").fill(number);
   await page.getByRole("button", { name: "Найти" }).click();
+  // The first step is done right in the list.
+  await page.getByRole("button", { name: `Подтвердить: ${number}` }).click();
+  await expect(
+    page.getByRole("button", { name: `Начать сборку: ${number}` }),
+  ).toBeVisible();
   await page.getByRole("link", { name: number }).click();
   for (const action of [
-    "Подтвердить",
     "Начать сборку",
     "Отправить",
     "Отметить доставленным",
@@ -152,10 +156,10 @@ test("an administrator adds a product and delivers an order", async ({
     await page.getByRole("button", { name: action }).click();
   }
   await expect(page.getByRole("heading", { name: "История" })).toBeVisible();
-  // The badge and the history. The left list of orders stays in the page hidden.
+  // The badge, the progress and the history. The left list of orders stays in the page hidden.
   await expect(
     page.getByText("Доставлен", { exact: true }).filter({ visible: true }),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
   await expect(
     page.getByRole("button", { name: "Отменить заказ" }),
   ).toHaveCount(0);
@@ -178,7 +182,7 @@ test("an administrator adds a product and delivers an order", async ({
 test("the admin pages are accessible", async ({ page }) => {
   test.slow();
   await signInAsAdmin(page);
-  for (const path of ["", "/orders", "/products", "/categories"]) {
+  for (const path of ["", "/orders", "/products?state=low", "/categories"]) {
     await page.goto(`/ru/admin${path}`, { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { level: 1 }).filter({ visible: true }),

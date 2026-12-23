@@ -21,10 +21,15 @@ import { formatPrice } from "@/lib/utils/price";
 import type { Cart } from "@/modules/cart/cart";
 import { useCart } from "@/modules/cart/use-cart";
 import { DELIVERY_METHODS, getDeliveryCost } from "../delivery";
+import type { Delivery } from "../last-delivery";
 import type { Order } from "../orders";
 import { checkoutSchema } from "../schemas";
 
-type CheckoutFormProps = { customerName: string; phone: string };
+type CheckoutFormProps = {
+  customerName: string;
+  phone: string;
+  lastDelivery: Delivery | null;
+};
 
 /** Spelled the same in both languages. */
 const CAPITAL = "Бишкек";
@@ -64,6 +69,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
 function CheckoutFields({
   customerName,
   phone,
+  lastDelivery,
   cart,
 }: CheckoutFormProps & { cart: Cart }) {
   const t = useTranslations("Checkout");
@@ -89,9 +95,9 @@ function CheckoutFields({
     defaultValues: {
       customerName,
       phone,
-      city: CAPITAL,
-      address: "",
-      deliveryMethod: "bishkek",
+      city: lastDelivery?.city ?? CAPITAL,
+      address: lastDelivery?.address ?? "",
+      deliveryMethod: lastDelivery?.deliveryMethod ?? "bishkek",
       comment: "",
     },
   });

@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { requirePageUser } from "@/lib/auth/access";
 import { paginationSchema } from "@/lib/http/pagination";
 import { Link } from "@/lib/i18n/navigation";
-import { formatPrice } from "@/lib/utils/price";
-import { OrderPhotos } from "@/modules/orders/components/order-photos";
-import { OrderStatus } from "@/modules/orders/components/order-status";
+import { OrderCard } from "@/modules/orders/components/order-card";
 import { listOrders } from "@/modules/orders/orders";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,47 +19,30 @@ export default async function OrdersPage({
 }: PageProps<"/[locale]/account/orders">) {
   const user = await requirePageUser("/account/orders");
   const { page } = paginationSchema.parse(await searchParams);
-  const [t, format, orders] = await Promise.all([
+  const [t, orders] = await Promise.all([
     getTranslations("Orders"),
-    getFormatter(),
     listOrders({ userId: user.id }, { page, limit: 10 }),
   ]);
 
   return (
     <div>
-      <h1 className="mb-8 text-3xl">{t("title")}</h1>
+      <h1 className="mb-6 text-3xl">{t("title")}</h1>
       {orders.items.length === 0 ? (
-        <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
-          <Button asChild>
-            <Link href="/catalog">{t("toCatalog")}</Link>
-          </Button>
-        </EmptyState>
+        <div className="rounded-lg bg-card px-5">
+          <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
+            <Button asChild>
+              <Link href="/catalog">{t("toCatalog")}</Link>
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
-        <ul className="border-t border-border">
+        <ul className="grid gap-3">
           {orders.items.map((order) => (
             <li
               key={order.id}
-              className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-border py-5 hover:bg-secondary/50"
+              className="rounded-lg bg-card p-4 transition-colors hover:bg-accent sm:p-5"
             >
-              <OrderPhotos photos={order.photos} />
-              <div className="mr-auto">
-                <Link
-                  href={`/account/orders/${order.id}`}
-                  className="font-medium after:absolute after:inset-0"
-                >
-                  {order.orderNumber}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {format.dateTime(new Date(order.createdAt), {
-                    dateStyle: "long",
-                  })}{" "}
-                  · {t("itemCount", { count: order.itemCount })}
-                </p>
-              </div>
-              <div className="flex items-center gap-6">
-                <OrderStatus status={order.status} />
-                <span className="tabular-nums">{formatPrice(order.total)}</span>
-              </div>
+              <OrderCard order={order} />
             </li>
           ))}
         </ul>

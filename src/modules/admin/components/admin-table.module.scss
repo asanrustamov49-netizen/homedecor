@@ -72,7 +72,15 @@
       overflow-wrap: anywhere;
     }
 
-    td:not([data-label], [data-photo]) {
+    td[data-action] {
+      grid-column: 1 / -1;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    td:not([data-label], [data-photo], [data-action]) {
       grid-column: 1 / -1;
       font-size: 16px;
       font-weight: 500;
@@ -88,7 +96,7 @@
     tr:has([data-photo]) {
       grid-template-columns: 64px minmax(0, 1fr) auto;
 
-      td:not([data-label], [data-photo]) {
+      td:not([data-label], [data-photo], [data-action]) {
         grid-column: 2 / -1;
       }
     }
