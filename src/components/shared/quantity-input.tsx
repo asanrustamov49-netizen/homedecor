@@ -24,7 +24,7 @@ export function QuantityInput({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex items-center rounded-sm border border-input bg-card"
+      className="inline-flex items-center rounded-full border border-input bg-card"
     >
       <button
         type="button"

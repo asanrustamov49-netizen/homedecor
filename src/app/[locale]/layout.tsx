@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Geist, Lora } from "next/font/google";
+import { Geist, Geologica } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { routing } from "@/lib/i18n/routing";
 import { Providers } from "./providers";
@@ -13,8 +13,8 @@ const geistSans = Geist({
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
 });
 
-const lora = Lora({
-  variable: "--font-lora",
+const geologica = Geologica({
+  variable: "--font-geologica",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
 });
 
@@ -44,7 +44,10 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={`${geistSans.variable} ${lora.variable}`}>
+    <html
+      lang={locale}
+      className={`${geistSans.variable} ${geologica.variable}`}
+    >
       <body>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

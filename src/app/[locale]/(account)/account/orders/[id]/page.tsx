@@ -37,7 +37,7 @@ export default async function OrderPage({
           {t("title")}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-4">
-          <h1 className="text-4xl">{order.orderNumber}</h1>
+          <h1 className="text-3xl">{order.orderNumber}</h1>
           <OrderStatus status={order.status} />
         </div>
         <p className="mt-2 text-muted-foreground">

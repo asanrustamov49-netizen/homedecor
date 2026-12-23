@@ -80,8 +80,16 @@ export async function CatalogResults({
 export function CatalogResultsSkeleton() {
   return (
     <div className="grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-12">
-      <Skeleton className="h-11 lg:h-96" />
-      <ProductGridSkeleton count={12} />
+      <div className="grid content-start gap-4">
+        <Skeleton className="h-11" />
+        {Array.from({ length: 9 }, (_, index) => (
+          <Skeleton key={index} className="hidden h-5 w-2/3 lg:block" />
+        ))}
+      </div>
+      <div>
+        <Skeleton className="mb-6 h-5 w-24" />
+        <ProductGridSkeleton count={12} />
+      </div>
     </div>
   );
 }

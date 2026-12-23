@@ -23,7 +23,7 @@ export function OrderDetails({ order }: { order: Order }) {
   return (
     <div className="grid gap-10">
       <section>
-        <h2 className="mb-2 text-2xl">{t("items")}</h2>
+        <h2 className="mb-2 text-xl">{t("items")}</h2>
         <ul>
           {order.items.map((item) => (
             <li
@@ -56,7 +56,7 @@ export function OrderDetails({ order }: { order: Order }) {
 
       <div className="grid gap-10 md:grid-cols-2">
         <section>
-          <h2 className="mb-4 text-2xl">{t("details")}</h2>
+          <h2 className="mb-4 text-xl">{t("details")}</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {contacts
               .filter(([, value]) => value)
@@ -69,7 +69,7 @@ export function OrderDetails({ order }: { order: Order }) {
           </dl>
         </section>
         <section>
-          <h2 className="mb-4 text-2xl">{t("history")}</h2>
+          <h2 className="mb-4 text-xl">{t("history")}</h2>
           <ol className="grid gap-2 text-sm">
             {order.history.map((entry) => (
               <li key={entry.toStatus} className="flex justify-between gap-4">

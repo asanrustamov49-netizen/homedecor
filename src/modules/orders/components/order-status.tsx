@@ -8,12 +8,12 @@ export function OrderStatus({ status }: { status: Status }) {
   return (
     <span
       className={cn(
-        "inline-block rounded-sm px-2.5 py-1 text-sm whitespace-nowrap",
+        "inline-block rounded-full px-3 py-1 text-sm whitespace-nowrap",
         status === "cancelled"
           ? "bg-muted text-muted-foreground"
           : status === "delivered"
             ? "bg-primary text-primary-foreground"
-            : "bg-secondary",
+            : "bg-saffron",
       )}
     >
       {t(status)}

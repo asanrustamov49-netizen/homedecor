@@ -115,8 +115,8 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
         </div>
       </div>
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="mb-8 text-2xl lg:text-3xl">{t("related")}</h2>
+        <section className="lazy-section mt-20">
+          <h2 className="mb-8 text-2xl lg:text-4xl">{t("related")}</h2>
           <ProductGrid products={related} />
         </section>
       )}
@@ -130,8 +130,15 @@ export default function ProductPage(props: ProductPageProps) {
       <Suspense
         fallback={
           <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
-            <Skeleton className="aspect-4/3" />
-            <Skeleton className="h-80" />
+            <Skeleton className="aspect-4/3 rounded-lg" />
+            <div className="grid content-start gap-5">
+              <Skeleton className="h-10 w-3/4" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-9 w-40" />
+              <Skeleton className="h-11 w-56 rounded-full" />
+              <Skeleton className="h-11 rounded-full" />
+              <Skeleton className="mt-6 h-40" />
+            </div>
           </div>
         }
       >

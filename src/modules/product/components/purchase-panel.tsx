@@ -4,7 +4,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { COLOR_SWATCHES } from "@/modules/catalog/attributes";
 import { AddToCart } from "@/modules/cart/components/add-to-cart";
-import { MAX_QUANTITY } from "@/modules/cart/schemas";
+import { MAX_QUANTITY } from "@/modules/cart/limits";
 import type { Product, ProductVariant } from "../product";
 
 type PurchasePanelProps = { product: Product; selected: ProductVariant };
@@ -29,10 +29,10 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
 
   return (
     <div className="grid gap-6">
-      <p className="flex flex-wrap items-baseline gap-3 text-2xl tabular-nums">
+      <p className="flex flex-wrap items-baseline gap-3 text-3xl font-semibold tabular-nums">
         {formatPrice(selected.price)}
         {selected.compareAtPrice !== null && (
-          <s className="text-base text-muted-foreground">
+          <s className="text-base font-normal text-muted-foreground">
             <span className="sr-only">{t("oldPrice")} </span>
             {formatPrice(selected.compareAtPrice)}
           </s>
@@ -54,9 +54,9 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
                   scroll={false}
                   aria-current={variant.id === selected.id ? "true" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-sm border px-3 text-sm",
+                    "flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm",
                     variant.id === selected.id
-                      ? "border-primary bg-card"
+                      ? "border-primary bg-accent"
                       : "border-border hover:border-input",
                     variant.stockQuantity === 0 && "text-muted-foreground",
                   )}

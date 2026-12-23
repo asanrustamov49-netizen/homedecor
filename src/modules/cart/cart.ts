@@ -3,7 +3,8 @@ import { query } from "@/lib/db";
 import { AppError } from "@/lib/http/app-error";
 import type { LocalizedText } from "@/lib/i18n/localized";
 import type { Color } from "@/modules/catalog/attributes";
-import { MAX_QUANTITY, type CartItem } from "./schemas";
+import { MAX_QUANTITY } from "./limits";
+import type { CartItem } from "./schemas";
 
 export type CartLine = CartItem & {
   slug: string;

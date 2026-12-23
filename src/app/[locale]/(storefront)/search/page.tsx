@@ -25,7 +25,7 @@ async function SearchContent({ searchParams }: SearchPageProps) {
 
   return (
     <>
-      <h1 className="text-4xl lg:text-5xl">
+      <h1 className="text-3xl lg:text-5xl">
         {q ? t("titleFor", { query: q }) : t("title")}
       </h1>
       <SearchForm key={q} defaultValue={q} className="my-8 max-w-xl" />

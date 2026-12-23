@@ -90,7 +90,7 @@ export function ImageManager({ product }: ImageManagerProps) {
 
   return (
     <section className="grid gap-5">
-      <h2 className="text-2xl">{t("photos")}</h2>
+      <h2 className="text-xl">{t("photos")}</h2>
       <FormError code={errorCode} />
       <ul className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {images.map((image, index) => {

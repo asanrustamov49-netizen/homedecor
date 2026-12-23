@@ -17,17 +17,17 @@ export function ProductCard({ product, preload }: ProductCardProps) {
 
   return (
     <article className="group relative grid content-start gap-3">
-      <div className="relative aspect-4/3 overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
         <Photo
           src={product.imageUrl}
           alt=""
           sizes="(min-width: 1024px) 25vw, 50vw"
           preload={preload}
-          className="transition-transform duration-500 group-hover:scale-[1.02]"
+          className="transition-transform duration-500 group-hover:scale-105"
         />
       </div>
       <div className="grid gap-1">
-        <h3 className="font-sans text-sm font-medium sm:text-base">
+        <h3 className="font-sans text-sm tracking-normal font-medium sm:text-base">
           <Link
             href={`/product/${product.slug}`}
             className="after:absolute after:inset-0"
@@ -35,7 +35,7 @@ export function ProductCard({ product, preload }: ProductCardProps) {
             {product.name[locale]}
           </Link>
         </h3>
-        <p className="tabular-nums">
+        <p className="font-semibold tabular-nums">
           {product.hasPriceRange ? t("priceFrom", { price }) : price}
         </p>
         {!product.inStock && (

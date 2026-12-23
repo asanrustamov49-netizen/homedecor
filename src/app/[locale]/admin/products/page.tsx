@@ -26,7 +26,7 @@ export default async function ProductsPage({
   return (
     <div className="grid grid-cols-1 gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">{t("products")}</h1>
+        <h1 className="text-3xl">{t("products")}</h1>
         <Button asChild>
           <Link href="/admin/products/new">{t("addProduct")}</Link>
         </Button>

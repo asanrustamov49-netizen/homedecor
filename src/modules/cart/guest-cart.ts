@@ -1,15 +1,32 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { cartItemsSchema, MAX_QUANTITY, type CartItem } from "./schemas";
+import { isId } from "@/lib/utils/is-id";
+import { MAX_LINES, MAX_QUANTITY } from "./limits";
+import type { CartItem } from "./schemas";
 
 type GuestCart = { items: CartItem[] };
+
+function isCartItem(value: unknown): value is CartItem {
+  const { variantId, quantity } = (value ?? {}) as Partial<CartItem>;
+  return isId(variantId) && isId(quantity) && quantity <= MAX_QUANTITY;
+}
+
+// Checked by hand: this code is on every page, and Zod would triple its size.
+function parseSavedCart(saved: unknown): GuestCart | null {
+  const { items } = (saved ?? {}) as { items?: unknown };
+  return Array.isArray(items) &&
+    items.length <= MAX_LINES &&
+    items.every(isCartItem)
+    ? { items }
+    : null;
+}
 
 /** Only ids and quantities: prices and stock always come from the server. */
 export const useGuestCart = create<GuestCart>()(
   persist(() => ({ items: [] as CartItem[] }), {
     name: "homedecor-cart",
     // Damaged or outdated data is dropped without an error.
-    merge: (saved, current) => cartItemsSchema.safeParse(saved).data ?? current,
+    merge: (saved, current) => parseSavedCart(saved) ?? current,
   }),
 );
 

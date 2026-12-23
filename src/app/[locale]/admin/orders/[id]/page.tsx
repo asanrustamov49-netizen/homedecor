@@ -21,7 +21,7 @@ export default async function AdminOrderPage({
     <div className="grid max-w-4xl gap-8">
       <div>
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-4xl">{order.orderNumber}</h1>
+          <h1 className="text-3xl">{order.orderNumber}</h1>
           <OrderStatus status={order.status} />
         </div>
         <p className="mt-2 text-muted-foreground">

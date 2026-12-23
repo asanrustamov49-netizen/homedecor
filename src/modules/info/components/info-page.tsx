@@ -23,13 +23,13 @@ export async function InfoPage({ name, children }: InfoPageProps) {
     <article className="page-container py-10 lg:py-14">
       <div className="grid max-w-2xl gap-10">
         <header>
-          <h1 className="text-4xl lg:text-5xl">{title}</h1>
+          <h1 className="text-3xl lg:text-5xl">{title}</h1>
           <p className="mt-5 text-lg">{intro}</p>
         </header>
         {children}
         {sections.map((section) => (
           <section key={section.title} className="grid gap-3">
-            <h2 className="text-2xl">{section.title}</h2>
+            <h2 className="text-xl">{section.title}</h2>
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

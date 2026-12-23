@@ -1,7 +1,5 @@
 import { z } from "zod";
-
-export const MAX_QUANTITY = 99;
-const MAX_LINES = 100;
+import { MAX_LINES, MAX_QUANTITY } from "./limits";
 
 const quantitySchema = z.number().int().min(1).max(MAX_QUANTITY);
 

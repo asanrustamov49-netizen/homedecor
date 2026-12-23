@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage() {
   return (
     <>
       <div className="grid gap-3">
-        <h1 className="text-4xl">{t("forgotTitle")}</h1>
+        <h1 className="text-3xl">{t("forgotTitle")}</h1>
         <p className="text-muted-foreground">{t("forgotText")}</p>
       </div>
       <ForgotPasswordForm />

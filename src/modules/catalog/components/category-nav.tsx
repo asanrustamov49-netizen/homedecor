@@ -30,7 +30,7 @@ export async function CategoryNav({ current }: { current?: string }) {
               href={link.href}
               aria-current={link.slug === current ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center rounded-sm border px-4 text-sm whitespace-nowrap transition-colors",
+                "flex min-h-11 items-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors",
                 link.slug === current
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-accent",

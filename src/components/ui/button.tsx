@@ -4,12 +4,13 @@ import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-sm text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary/85",
-        outline: "border border-input bg-card hover:bg-accent",
+        primary: "bg-primary text-primary-foreground hover:bg-footer",
+        outline:
+          "border border-input bg-card hover:border-primary hover:bg-accent",
         ghost: "hover:bg-accent",
         destructive: "bg-destructive text-white hover:bg-destructive/85",
       },

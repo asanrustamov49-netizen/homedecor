@@ -18,7 +18,7 @@ export default async function AccountPage() {
 
   return (
     <div className="grid content-start justify-items-start gap-6">
-      <h1 className="text-4xl">{user.name}</h1>
+      <h1 className="text-3xl">{user.name}</h1>
       <p className="text-muted-foreground">{user.email}</p>
       {user.role === "admin" && (
         <Button asChild>

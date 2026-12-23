@@ -27,7 +27,7 @@ export function VariantFields({ form }: VariantFieldsProps) {
 
   return (
     <section className="grid gap-5">
-      <h2 className="text-2xl">{t("variants")}</h2>
+      <h2 className="text-xl">{t("variants")}</h2>
       {fields.map((field, index) => {
         const errors = formState.errors.variants?.[index];
         return (

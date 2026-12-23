@@ -15,7 +15,7 @@ export function Gallery({ images, name }: GalleryProps) {
 
   return (
     <div className="grid content-start gap-3">
-      <div className="relative aspect-4/3 overflow-hidden bg-muted">
+      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-muted">
         <Photo
           src={selected?.url ?? null}
           alt={name}
@@ -33,7 +33,7 @@ export function Gallery({ images, name }: GalleryProps) {
                 aria-pressed={index === selectedIndex}
                 onClick={() => setSelectedIndex(index)}
                 className={cn(
-                  "relative block h-18 w-24 overflow-hidden border-2",
+                  "relative block h-18 w-24 overflow-hidden rounded-md border-2",
                   index === selectedIndex
                     ? "border-primary"
                     : "border-transparent",

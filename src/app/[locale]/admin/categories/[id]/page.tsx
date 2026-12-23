@@ -21,7 +21,7 @@ export default async function CategoryPage({
 
   return (
     <div className="grid gap-8">
-      <h1 className="text-4xl">{category.name[locale]}</h1>
+      <h1 className="text-3xl">{category.name[locale]}</h1>
       <CategoryForm
         key={JSON.stringify(category)}
         category={category}

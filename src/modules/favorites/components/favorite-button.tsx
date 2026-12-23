@@ -27,7 +27,7 @@ export function FavoriteButton({
       aria-label={t("toggle", { name: productName })}
       onClick={() => toggle.mutate({ id: productId, save: !isSaved })}
       className={cn(
-        "grid size-11 place-items-center rounded-sm bg-background/85 transition-colors hover:bg-background",
+        "grid size-11 place-items-center rounded-full bg-background transition-colors hover:bg-accent",
         className,
       )}
     >

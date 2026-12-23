@@ -19,7 +19,7 @@ export function SearchForm({ defaultValue, className }: SearchFormProps) {
           maxLength={100}
           aria-label={t("label")}
           placeholder={t("placeholder")}
-          className="pr-11"
+          className="rounded-full pr-11 pl-4"
         />
         <button
           type="submit"

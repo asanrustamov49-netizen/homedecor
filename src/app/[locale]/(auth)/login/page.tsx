@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { LoginForm } from "@/modules/auth/components/credentials-form";
 import { AuthLink, getNextPath } from "../auth-links";
+import { FormSkeleton } from "../form-skeleton";
 
 type LoginPageProps = PageProps<"/[locale]/login">;
 
@@ -36,8 +36,8 @@ export default async function LoginPage(props: LoginPageProps) {
 
   return (
     <>
-      <h1 className="text-4xl">{t("loginTitle")}</h1>
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <h1 className="text-3xl">{t("loginTitle")}</h1>
+      <Suspense fallback={<FormSkeleton fields={2} />}>
         <LoginContent {...props} />
       </Suspense>
     </>

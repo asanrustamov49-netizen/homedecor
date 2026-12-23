@@ -19,7 +19,7 @@ export async function Header({ navigation, actions }: HeaderProps) {
   );
 
   return (
-    <header className="border-b border-border">
+    <header className="sticky top-0 z-30 border-b border-border bg-background">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3"
@@ -29,12 +29,12 @@ export async function Header({ navigation, actions }: HeaderProps) {
       <div className="page-container flex min-h-18 items-center gap-2 lg:gap-8">
         <Logo />
         <nav aria-label={t("navigation")} className="hidden lg:block">
-          <ul className="flex gap-6 text-sm">
+          <ul className="flex gap-6 text-sm font-medium">
             {navigation.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="whitespace-nowrap underline-offset-4 hover:underline"
+                  className="whitespace-nowrap decoration-2 underline-offset-8 hover:text-primary hover:underline"
                 >
                   {item.label}
                 </Link>

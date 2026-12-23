@@ -29,8 +29,8 @@ export function ConfirmButton({
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-1/2 gap-4 rounded-sm bg-background p-6">
-          <AlertDialog.Title className="font-serif text-2xl">
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-1/2 gap-4 rounded-lg bg-background p-6">
+          <AlertDialog.Title className="font-display text-xl">
             {title}
           </AlertDialog.Title>
           <AlertDialog.Description className="text-muted-foreground">

@@ -49,7 +49,7 @@ The planned customer journey covers product discovery through order management.
 
 ### Design direction
 
-The visual direction is **Contemporary Editorial / Warm Minimalism**.
+The visual direction is bright and modern: white pages, a saturated green for actions, and photos in the arch of the logo on large flat colours.
 
 The interface should feel like a considered interior brand rather than a generic marketplace template:
 

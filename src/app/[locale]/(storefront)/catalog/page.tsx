@@ -27,7 +27,7 @@ export default async function CatalogPage({
 
   return (
     <div className="page-container py-10 lg:py-14">
-      <h1 className="text-4xl lg:text-5xl">{t("title")}</h1>
+      <h1 className="text-3xl lg:text-5xl">{t("title")}</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">{t("description")}</p>
       <CategoryNav />
       <Suspense fallback={<CatalogResultsSkeleton />}>

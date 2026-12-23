@@ -17,9 +17,9 @@ export default async function AdminPage() {
 
   return (
     <div className="grid grid-cols-1 gap-12">
-      <h1 className="text-4xl">{t("summary")}</h1>
+      <h1 className="text-3xl">{t("summary")}</h1>
       <section>
-        <h2 className="mb-4 text-2xl">{t("orders")}</h2>
+        <h2 className="mb-4 text-xl">{t("orders")}</h2>
         <ul className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
           {ORDER_STATUSES.map((status) => (
             <li
@@ -40,7 +40,7 @@ export default async function AdminPage() {
         </ul>
       </section>
       <section>
-        <h2 className="mb-4 text-2xl">{t("lowStock")}</h2>
+        <h2 className="mb-4 text-xl">{t("lowStock")}</h2>
         {summary.lowStock.length === 0 ? (
           <p className="text-muted-foreground">{t("lowStockEmpty")}</p>
         ) : (

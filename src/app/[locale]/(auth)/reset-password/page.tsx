@@ -14,7 +14,7 @@ export default async function ResetPasswordPage() {
   return (
     <>
       <div className="grid gap-3">
-        <h1 className="text-4xl">{t("resetTitle")}</h1>
+        <h1 className="text-3xl">{t("resetTitle")}</h1>
         <p className="text-muted-foreground">{t("resetText")}</p>
       </div>
       <ResetPasswordForm />

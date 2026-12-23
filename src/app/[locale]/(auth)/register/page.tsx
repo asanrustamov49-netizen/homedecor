@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { RegisterForm } from "@/modules/auth/components/credentials-form";
 import { AuthLink, getNextPath } from "../auth-links";
+import { FormSkeleton } from "../form-skeleton";
 
 type RegisterPageProps = PageProps<"/[locale]/register">;
 
@@ -35,8 +35,8 @@ export default async function RegisterPage(props: RegisterPageProps) {
 
   return (
     <>
-      <h1 className="text-4xl">{t("registerTitle")}</h1>
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <h1 className="text-3xl">{t("registerTitle")}</h1>
+      <Suspense fallback={<FormSkeleton fields={3} />}>
         <RegisterContent {...props} />
       </Suspense>
     </>

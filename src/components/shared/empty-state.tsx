@@ -16,7 +16,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="grid justify-items-center gap-4 py-20 text-center">
-      <Heading className="text-2xl sm:text-3xl">{title}</Heading>
+      <Heading className="text-3xl">{title}</Heading>
       {text && <p className="max-w-md text-muted-foreground">{text}</p>}
       {children}
     </div>

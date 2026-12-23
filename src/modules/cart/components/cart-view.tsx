@@ -30,7 +30,7 @@ function CartRow({ line }: { line: CartLine }) {
 
   return (
     <li className="grid grid-cols-[6rem_1fr] gap-4 border-b border-border py-6 sm:grid-cols-[9rem_1fr] sm:gap-6">
-      <div className="relative aspect-4/3 self-start overflow-hidden bg-muted">
+      <div className="relative aspect-4/3 self-start overflow-hidden rounded-md bg-muted">
         <Photo src={line.imageUrl} alt="" sizes="144px" />
       </div>
       <div className="grid gap-3">
@@ -174,8 +174,8 @@ function CartContent() {
           <CartRow key={line.variantId} line={line} />
         ))}
       </ul>
-      <section className="grid gap-5 self-start bg-secondary p-6 lg:p-8">
-        <h2 className="text-2xl">{t("summary")}</h2>
+      <section className="grid gap-5 self-start rounded-lg bg-secondary p-6 lg:p-8">
+        <h2 className="text-xl">{t("summary")}</h2>
         <p className="flex justify-between gap-4 text-lg tabular-nums">
           <span>{t("subtotal")}</span>
           <span>{formatPrice(cart.subtotal)}</span>

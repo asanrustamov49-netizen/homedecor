@@ -28,7 +28,7 @@ export default async function AdminOrdersPage({
 
   return (
     <div className="grid grid-cols-1 gap-8">
-      <h1 className="text-4xl">{t("orders")}</h1>
+      <h1 className="text-3xl">{t("orders")}</h1>
       <form role="search" className="flex flex-wrap gap-3">
         <Input
           type="search"

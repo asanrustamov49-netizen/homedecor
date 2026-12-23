@@ -15,6 +15,7 @@ type PhotoProps = {
 /** Fills its positioned parent. Without a photo shows the brand arch. */
 export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
+  const [loadedSrc, setLoadedSrc] = useState<string>();
 
   if (!src || failedSrc === src) {
     return (
@@ -35,15 +36,21 @@ export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
   }
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      preload={preload}
-      fetchPriority={preload ? "high" : undefined}
-      onError={() => setFailedSrc(src)}
-      className={cn("object-cover", className)}
-    />
+    <>
+      {loadedSrc !== src && (
+        <span aria-hidden className="skeleton absolute! inset-0" />
+      )}
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        preload={preload}
+        fetchPriority={preload ? "high" : undefined}
+        onLoad={() => setLoadedSrc(src)}
+        onError={() => setFailedSrc(src)}
+        className={cn("object-cover", className)}
+      />
+    </>
   );
 }

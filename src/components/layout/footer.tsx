@@ -14,7 +14,7 @@ export async function Footer({ columns }: FooterProps) {
     <footer className="mt-24 bg-footer text-footer-foreground">
       <div className="page-container grid gap-10 py-14 md:grid-cols-[2fr_repeat(3,1fr)]">
         <div className="grid content-start gap-3">
-          <p className="font-serif text-2xl">{siteConfig.name}</p>
+          <p className="font-display text-xl">{siteConfig.name}</p>
           <p className="max-w-xs text-sm opacity-80">{t("tagline")}</p>
         </div>
         {columns.map((column) => (

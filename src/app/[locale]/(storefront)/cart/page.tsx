@@ -12,7 +12,7 @@ export default async function CartPage() {
 
   return (
     <div className="page-container py-10 lg:py-14">
-      <h1 className="mb-10 text-4xl lg:text-5xl">{t("title")}</h1>
+      <h1 className="mb-10 text-3xl lg:text-5xl">{t("title")}</h1>
       <CartView />
     </div>
   );

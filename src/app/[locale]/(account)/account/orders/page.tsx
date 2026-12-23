@@ -28,7 +28,7 @@ export default async function OrdersPage({
 
   return (
     <div>
-      <h1 className="mb-8 text-4xl">{t("title")}</h1>
+      <h1 className="mb-8 text-3xl">{t("title")}</h1>
       {orders.items.length === 0 ? (
         <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
           <Button asChild>

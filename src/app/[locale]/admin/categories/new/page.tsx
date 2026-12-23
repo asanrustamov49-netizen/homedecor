@@ -12,7 +12,7 @@ export default async function NewCategoryPage() {
 
   return (
     <div className="grid gap-8">
-      <h1 className="text-4xl">{t("newCategory")}</h1>
+      <h1 className="text-3xl">{t("newCategory")}</h1>
       <CategoryForm parents={categories} />
     </div>
   );

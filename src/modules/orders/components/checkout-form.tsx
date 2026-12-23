@@ -119,7 +119,7 @@ function CheckoutFields({
       <div className="grid content-start gap-10">
         <FormError code={errors.root?.message} />
         <fieldset className="grid gap-5 sm:grid-cols-2">
-          <legend className="mb-5 font-serif text-2xl">{t("contacts")}</legend>
+          <legend className="mb-5 font-display text-xl">{t("contacts")}</legend>
           <FormField label={t("name")} errorCode={errors.customerName?.message}>
             {(field) => (
               <Input
@@ -146,7 +146,7 @@ function CheckoutFields({
         </fieldset>
 
         <fieldset className="grid gap-5">
-          <legend className="mb-5 font-serif text-2xl">{t("delivery")}</legend>
+          <legend className="mb-5 font-display text-xl">{t("delivery")}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {DELIVERY_METHODS.map((method) => (
               <label
@@ -194,13 +194,13 @@ function CheckoutFields({
         </fieldset>
 
         <section>
-          <h2 className="mb-3 text-2xl">{t("payment")}</h2>
+          <h2 className="mb-3 text-xl">{t("payment")}</h2>
           <p>{t("cashOnDelivery")}</p>
         </section>
       </div>
 
       <section className="grid gap-5 self-start bg-secondary p-6 lg:p-8">
-        <h2 className="text-2xl">{t("order")}</h2>
+        <h2 className="text-xl">{t("order")}</h2>
         <ul className="grid gap-3 text-sm">
           {cart.items.map((line) => (
             <li key={line.variantId} className="flex justify-between gap-4">

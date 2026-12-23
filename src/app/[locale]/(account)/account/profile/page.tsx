@@ -16,7 +16,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="grid content-start gap-8">
-      <h1 className="text-4xl">{t("profile")}</h1>
+      <h1 className="text-3xl">{t("profile")}</h1>
       <ProfileForm user={user} />
     </div>
   );

@@ -12,7 +12,7 @@ export default async function NewProductPage() {
 
   return (
     <div className="grid gap-8">
-      <h1 className="text-4xl">{t("newProduct")}</h1>
+      <h1 className="text-3xl">{t("newProduct")}</h1>
       <ProductForm categories={categories} />
     </div>
   );
