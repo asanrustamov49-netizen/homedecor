@@ -26,5 +26,6 @@
 
   /* Small marks only, never text. */
   --saffron: #ffc530;
+  --saffron-strong: #f0b000;
   --mint: #a5e3bd;
 }

@@ -99,10 +99,7 @@ export default async function HomePage() {
           <p className="hidden max-w-md sm:block md:max-w-xs lg:max-w-sm lg:text-lg xl:max-w-md">
             {t("heroText")}
           </p>
-          <Button
-            asChild
-            className="min-h-13 bg-white px-8 text-base text-primary hover:bg-accent"
-          >
+          <Button asChild variant="main" className="min-h-13 px-8 text-base">
             <Link href="/catalog">{t("heroAction")}</Link>
           </Button>
         </div>

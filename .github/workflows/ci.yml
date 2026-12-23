@@ -46,5 +46,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
+          DEMO_LOGIN: "true"
           EMAIL_TRANSPORT: local
           IMAGE_STORAGE: local

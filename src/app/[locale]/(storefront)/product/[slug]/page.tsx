@@ -62,6 +62,15 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
     ["height", product.heightCm],
     ["depth", product.depthCm],
   ] as const;
+  const details = [
+    [t("material"), materialName(product.material)],
+    ...sizes
+      .filter(([, value]) => value !== null)
+      .map(([name, value]) => [
+        t(name),
+        t("centimeters", { value: value ?? 0 }),
+      ]),
+  ];
 
   return (
     <>
@@ -74,45 +83,46 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
           },
         ]}
       />
-      <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-y-12 xl:gap-x-16">
         <Gallery
           key={selected.id}
           images={images}
           name={product.name[locale]}
         />
-        <div className="grid content-start gap-8">
-          <div className="grid gap-4">
-            <div className="flex items-start justify-between gap-4">
-              <h1 className="text-3xl lg:text-4xl">{product.name[locale]}</h1>
-              <FavoriteButton
-                productId={product.id}
-                productName={product.name[locale]}
-              />
-            </div>
-            <p className="text-muted-foreground">
-              {product.description[locale]}
-            </p>
+        <div className="grid content-start gap-5 lg:sticky lg:top-36 lg:row-span-2 lg:self-start">
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-2xl sm:text-3xl xl:text-4xl">
+              {product.name[locale]}
+            </h1>
+            <FavoriteButton
+              productId={product.id}
+              productName={product.name[locale]}
+            />
           </div>
           <PurchasePanel product={product} selected={selected} />
-          <section className="border-t border-border pt-6">
-            <h2 className="mb-4 text-xl">{t("details")}</h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">{t("material")}</dt>
-              <dd>{materialName(product.material)}</dd>
-              {sizes.map(
-                ([name, value]) =>
-                  value !== null && (
-                    <div key={name} className="contents">
-                      <dt className="text-muted-foreground">{t(name)}</dt>
-                      <dd className="tabular-nums">
-                        {t("centimeters", { value })}
-                      </dd>
-                    </div>
-                  ),
-              )}
-              <dt className="text-muted-foreground">{t("sku")}</dt>
-              <dd className="break-all">{selected.sku}</dd>
+        </div>
+        <div className="grid content-start gap-10 pt-4 lg:pt-0">
+          <section>
+            <h2 className="mb-3 text-xl lg:text-2xl">{t("about")}</h2>
+            <p className="max-w-prose text-lg text-muted-foreground">
+              {product.description[locale]}
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-4 text-xl lg:text-2xl">{t("details")}</h2>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {details.map(([label, value]) => (
+                <div key={label} className="rounded-md bg-secondary p-4">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 font-medium wrap-anywhere tabular-nums">
+                    {value}
+                  </dd>
+                </div>
+              ))}
             </dl>
+            <p className="mt-4 text-sm wrap-anywhere text-muted-foreground">
+              {t("sku")}: {selected.sku}
+            </p>
           </section>
         </div>
       </div>
@@ -128,11 +138,11 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
 
 export default function ProductPage(props: ProductPageProps) {
   return (
-    <div className="page-container py-6 lg:py-8">
+    <div className="page-container pt-3 pb-6 lg:py-8">
       <Suspense
         fallback={
-          <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
-            <Skeleton className="aspect-4/3 rounded-lg" />
+          <div className="grid gap-x-12 gap-y-6 pt-13 lg:grid-cols-[3fr_2fr] xl:gap-x-16">
+            <Skeleton className="-mx-5 aspect-4/3 sm:mx-0 sm:rounded-lg" />
             <div className="grid content-start gap-5">
               <Skeleton className="h-10 w-3/4" />
               <Skeleton className="h-5 w-full" />

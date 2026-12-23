@@ -158,7 +158,7 @@ function CartContent({ deliveryNote }: CartViewProps) {
   if (cart.items.length === 0) {
     return (
       <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
-        <Button asChild>
+        <Button asChild variant="main">
           <Link href="/catalog">{t("toCatalog")}</Link>
         </Button>
       </EmptyState>
@@ -184,12 +184,12 @@ function CartContent({ deliveryNote }: CartViewProps) {
         </p>
         <p className="text-sm text-muted-foreground">{deliveryNote}</p>
         {canOrder ? (
-          <Button asChild>
+          <Button asChild variant="main">
             <Link href="/checkout">{t("checkout")}</Link>
           </Button>
         ) : (
           <>
-            <Button type="button" disabled>
+            <Button type="button" variant="main" disabled>
               {t("checkout")}
             </Button>
             <p className="text-sm">{t("fixLines")}</p>

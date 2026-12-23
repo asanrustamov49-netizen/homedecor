@@ -29,7 +29,7 @@ export function AuthLink({
   return (
     <Link
       href={{ pathname, query: nextPath ? { next: nextPath } : undefined }}
-      className="py-1 underline underline-offset-4"
+      className="flex min-h-11 items-center underline underline-offset-4"
     >
       {children}
     </Link>

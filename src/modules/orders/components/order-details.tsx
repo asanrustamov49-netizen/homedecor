@@ -28,9 +28,9 @@ export function OrderDetails({ order }: { order: Order }) {
           {order.items.map((item) => (
             <li
               key={item.id}
-              className="grid grid-cols-[5rem_1fr_auto] items-center gap-4 border-b border-border py-4"
+              className="grid grid-cols-[5rem_1fr] items-center gap-x-4 gap-y-1 sm:grid-cols-[5rem_1fr_auto] border-b border-border py-4"
             >
-              <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-muted">
+              <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-muted max-sm:row-span-2">
                 <Photo src={item.imageUrl} alt="" sizes="80px" />
               </div>
               <div>
@@ -40,7 +40,9 @@ export function OrderDetails({ order }: { order: Order }) {
                   {formatPrice(item.unitPrice)}
                 </p>
               </div>
-              <p className="tabular-nums">{formatPrice(item.lineTotal)}</p>
+              <p className="font-medium tabular-nums max-sm:col-start-2">
+                {formatPrice(item.lineTotal)}
+              </p>
             </li>
           ))}
         </ul>

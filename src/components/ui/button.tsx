@@ -9,6 +9,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-footer",
+        // The main step of the page: at most one such button on a screen.
+        main: "bg-saffron font-semibold text-foreground hover:bg-saffron-strong",
         outline:
           "border border-input bg-card hover:border-primary hover:bg-accent",
         ghost: "hover:bg-accent",

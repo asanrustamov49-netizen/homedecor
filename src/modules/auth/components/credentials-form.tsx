@@ -11,13 +11,8 @@ import { Input } from "@/components/ui/field";
 import { api } from "@/lib/http/client";
 import { setFormError } from "@/lib/http/form-error";
 import { mergeGuestData } from "@/modules/cart/merge-guest-data";
+import { openPage } from "../open-page";
 import { loginSchema, registerSchema } from "../schemas";
-
-/** A full page load drops everything the browser rendered for a guest. */
-function openPage(locale: string, path: string) {
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(`/${locale}${path}`);
-}
 
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const t = useTranslations("Auth");
@@ -64,7 +59,11 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           />
         )}
       </FormField>
-      <Button type="submit" disabled={isSubmitting || isSubmitSuccessful}>
+      <Button
+        type="submit"
+        variant="main"
+        disabled={isSubmitting || isSubmitSuccessful}
+      >
         {t("login")}
       </Button>
     </form>
@@ -125,7 +124,11 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
           />
         )}
       </FormField>
-      <Button type="submit" disabled={isSubmitting || isSubmitSuccessful}>
+      <Button
+        type="submit"
+        variant="main"
+        disabled={isSubmitting || isSubmitSuccessful}
+      >
         {t("register")}
       </Button>
     </form>

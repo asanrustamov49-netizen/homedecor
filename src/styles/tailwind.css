@@ -27,6 +27,7 @@
   --color-footer-foreground: var(--footer-foreground);
 
   --color-saffron: var(--saffron);
+  --color-saffron-strong: var(--saffron-strong);
   --color-mint: var(--mint);
 
   --radius-sm: var(--radius);

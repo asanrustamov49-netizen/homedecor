@@ -267,6 +267,7 @@ function CheckoutFields({
         ) : (
           <Button
             type="submit"
+            variant="main"
             disabled={isSubmitting || isSubmitSuccessful}
             className="min-h-13 text-base"
           >

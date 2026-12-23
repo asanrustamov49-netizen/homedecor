@@ -31,15 +31,37 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
 
   return (
     <div className="grid gap-6">
-      <p className="flex flex-wrap items-baseline gap-3 text-3xl font-semibold tabular-nums">
-        {formatPrice(selected.price)}
-        {selected.compareAtPrice !== null && (
-          <s className="text-base font-normal text-muted-foreground">
-            <span className="sr-only">{t("oldPrice")} </span>
-            {formatPrice(selected.compareAtPrice)}
-          </s>
-        )}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="flex flex-wrap items-baseline gap-3 text-3xl font-semibold tabular-nums">
+          {formatPrice(selected.price)}
+          {selected.compareAtPrice !== null && (
+            <s className="text-base font-normal text-muted-foreground">
+              <span className="sr-only">{t("oldPrice")} </span>
+              {formatPrice(selected.compareAtPrice)}
+            </s>
+          )}
+          {selected.compareAtPrice !== null && (
+            <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">
+              {t("saving", {
+                amount: formatPrice(selected.compareAtPrice - selected.price),
+              })}
+            </span>
+          )}
+        </p>
+        <p
+          role="status"
+          className="flex items-center gap-2 text-sm font-medium"
+        >
+          {inStock && (
+            <Check
+              aria-hidden
+              className="size-4.5 text-primary"
+              strokeWidth={2.5}
+            />
+          )}
+          {inStock ? t("inStock") : t("outOfStock")}
+        </p>
+      </div>
 
       <div>
         <p className="mb-3 text-sm">
@@ -58,14 +80,14 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
                   className={cn(
                     "flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm",
                     variant.id === selected.id
-                      ? "border-primary bg-accent"
+                      ? "border-primary bg-accent font-medium ring-1 ring-primary"
                       : "border-border hover:border-input",
                     variant.stockQuantity === 0 && "text-muted-foreground",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="size-4 rounded-full border border-input"
+                    className="size-5 rounded-full border border-input"
                     style={{ backgroundColor: COLOR_SWATCHES[variant.color] }}
                   />
                   {colorName(variant.color)}
@@ -79,17 +101,6 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
         )}
       </div>
 
-      <p role="status" className="flex items-center gap-2 text-sm font-medium">
-        {inStock && (
-          <Check
-            aria-hidden
-            className="size-4.5 text-primary"
-            strokeWidth={2.5}
-          />
-        )}
-        {inStock ? t("inStock") : t("outOfStock")}
-      </p>
-
       <AddToCart
         key={selected.id}
         variantId={selected.id}
@@ -97,9 +108,13 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
         maxQuantity={Math.min(selected.stockQuantity, MAX_QUANTITY)}
       />
 
-      <ul className="grid gap-3 rounded-lg bg-secondary p-5 text-sm">
+      <ul className="grid gap-3 border-t border-border pt-5 text-sm">
         <li className="flex gap-3">
-          <Truck aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+          <Truck
+            aria-hidden
+            className="size-5 shrink-0 text-primary"
+            strokeWidth={1.75}
+          />
           <span>
             {t("deliveryCost", {
               bishkek: formatPrice(getDeliveryCost("bishkek")),
@@ -110,7 +125,7 @@ export async function PurchasePanel({ product, selected }: PurchasePanelProps) {
         <li className="flex gap-3">
           <Banknote
             aria-hidden
-            className="size-5 shrink-0"
+            className="size-5 shrink-0 text-primary"
             strokeWidth={1.75}
           />
           <span>{t("paymentOnDelivery")}</span>

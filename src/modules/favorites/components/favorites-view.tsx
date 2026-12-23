@@ -28,7 +28,7 @@ export function FavoritesView() {
     <ProductGrid products={saved} />
   ) : (
     <EmptyState title={t("emptyTitle")} text={t("emptyText")}>
-      <Button asChild>
+      <Button asChild variant="main">
         <Link href="/catalog">{t("toCatalog")}</Link>
       </Button>
     </EmptyState>

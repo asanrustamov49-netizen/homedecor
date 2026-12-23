@@ -60,8 +60,8 @@ export default async function ProductsPage({
         >
           {products.items.map((product) => (
             <tr key={product.id}>
-              <td className="w-20">
-                <div className="relative aspect-4/3 w-16 overflow-hidden bg-muted">
+              <td data-photo className="md:w-20">
+                <div className="relative aspect-4/3 w-16 overflow-hidden rounded-sm bg-muted">
                   <Photo src={product.imageUrl} alt="" sizes="64px" />
                 </div>
               </td>
@@ -73,14 +73,21 @@ export default async function ProductsPage({
                   {product.name[locale]}
                 </Link>
               </td>
-              <td>{product.categoryName[locale]}</td>
-              <td className="whitespace-nowrap tabular-nums">
+              <td data-label={t("category")}>{product.categoryName[locale]}</td>
+              <td
+                data-label={t("price")}
+                className="whitespace-nowrap tabular-nums"
+              >
                 {product.minPrice === null
                   ? "—"
                   : formatPrice(product.minPrice)}
               </td>
-              <td className="tabular-nums">{product.stockQuantity}</td>
-              <td>{product.isActive ? t("visible") : t("hidden")}</td>
+              <td data-label={t("stock")} className="tabular-nums">
+                {product.stockQuantity}
+              </td>
+              <td data-label={t("state")}>
+                {product.isActive ? t("visible") : t("hidden")}
+              </td>
             </tr>
           ))}
         </AdminTable>

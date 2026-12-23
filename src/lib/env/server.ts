@@ -8,6 +8,7 @@ function optional<Schema extends z.ZodType>(schema: Schema) {
 
 const serverEnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  DEMO_LOGIN: optional(z.enum(["true", "false"])),
   EMAIL_TRANSPORT: optional(z.literal("local")),
   RESEND_API_KEY: optional(z.string()),
   EMAIL_FROM: optional(z.string()),

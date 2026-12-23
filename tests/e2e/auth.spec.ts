@@ -84,10 +84,10 @@ test("a forgotten password can be replaced", async ({ page }) => {
 
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Войти" }).click();
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page.getByText("Неверный email или пароль")).toBeVisible();
   await page.getByLabel("Пароль", { exact: true }).fill("another horse");
-  await page.getByRole("button", { name: "Войти" }).click();
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL(/\/ru\/account$/);
 });
 
@@ -96,4 +96,16 @@ test("form errors are shown at the fields", async ({ page }) => {
   await page.getByRole("button", { name: "Аккаунт ачуу" }).click();
   await expect(page.getByLabel("Аты")).toBeFocused();
   await expect(page.getByText("Бул талааны толтуруңуз").first()).toBeVisible();
+});
+
+test("the demo buttons open the shop and the admin area", async ({ page }) => {
+  await page.goto("/ru/login");
+  await page.getByRole("button", { name: "Войти как пользователь" }).click();
+  await expect(page).toHaveURL(/\/ru\/account$/);
+  await page.getByRole("button", { name: "Выйти" }).click();
+  await expect(page.getByRole("link", { name: "Войти" }).first()).toBeVisible();
+  await page.goto("/ru/register");
+  await page.getByRole("button", { name: "Войти как админ" }).click();
+  await expect(page).toHaveURL(/\/ru\/admin$/);
+  await expect(page.getByRole("heading", { name: "Сводка" })).toBeVisible();
 });

@@ -43,10 +43,21 @@ export default async function CategoriesPage() {
                 {category.name[locale]}
               </Link>
             </td>
-            <td>{category.parentId ? nameById.get(category.parentId) : "—"}</td>
-            <td className="tabular-nums">{category.productCount}</td>
-            <td className="tabular-nums">{category.sortOrder}</td>
-            <td>{category.isActive ? t("visible") : t("hidden")}</td>
+            <td
+              data-label={t("parent")}
+              className={category.parentId ? undefined : "max-md:hidden"}
+            >
+              {category.parentId ? nameById.get(category.parentId) : "—"}
+            </td>
+            <td data-label={t("products")} className="tabular-nums">
+              {category.productCount}
+            </td>
+            <td data-label={t("sortOrder")} className="tabular-nums">
+              {category.sortOrder}
+            </td>
+            <td data-label={t("state")}>
+              {category.isActive ? t("visible") : t("hidden")}
+            </td>
           </tr>
         ))}
       </AdminTable>

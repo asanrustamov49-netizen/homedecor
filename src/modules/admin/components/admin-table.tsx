@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
+import styles from "./admin-table.module.scss";
 
+/**
+ * On a phone the rows turn into cards: a cell with `data-label` shows its
+ * label, a cell without one is the title of the card.
+ */
 type AdminTableProps = { headers: ReactNode[]; children: ReactNode };
 
 export function AdminTable({ headers, children }: AdminTableProps) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-2xl text-left text-sm [&_td]:border-b [&_td]:border-border [&_td]:py-3 [&_td]:pr-4 [&_th]:border-b [&_th]:border-foreground/30 [&_th]:py-2 [&_th]:pr-4 [&_th]:font-medium">
+    <div className="md:overflow-x-auto">
+      <table className={styles.table}>
         <thead>
           <tr>
             {headers.map((header, index) => (

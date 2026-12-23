@@ -1,0 +1,94 @@
+.table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+
+  th {
+    padding: 8px 16px 8px 0;
+    border-bottom: 1px solid var(--input);
+    font-weight: 500;
+  }
+
+  td {
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    position: relative;
+  }
+
+  // The link of the row opens it from any place.
+  tbody a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover {
+      background-color: var(--secondary);
+    }
+  }
+}
+
+// On a phone every row is a card, so no column hides behind the edge.
+@media (max-width: 767px) {
+  .table {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody {
+      display: grid;
+      gap: 12px;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    td:not([data-label], [data-photo]) {
+      grid-column: 1 / -1;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    tr:has([data-photo]) {
+      grid-template-columns: 64px 1fr 1fr;
+
+      td:not([data-label], [data-photo]) {
+        grid-column: 2 / -1;
+      }
+    }
+
+    td[data-photo] {
+      grid-row: 1 / span 3;
+    }
+  }
+}

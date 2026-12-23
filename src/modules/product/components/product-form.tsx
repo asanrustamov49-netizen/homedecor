@@ -154,15 +154,16 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 
       <VariantFields form={form} />
 
-      <div className="grid max-w-3xl justify-items-start gap-4">
+      {!product && (
+        <p className="text-sm text-muted-foreground">{t("photosLater")}</p>
+      )}
+      {/* The form is long: on a phone saving is always within reach. */}
+      <div className="sticky bottom-0 z-10 -mx-5 grid gap-3 border-t border-border bg-background px-5 py-3 sm:static sm:mx-0 sm:max-w-3xl sm:justify-items-start sm:border-0 sm:p-0">
         <FormError code={errors.root?.message} />
         {isSaved && !isDirty && <Notice>{t("saved")}</Notice>}
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" variant="main" disabled={isSubmitting}>
           {t("save")}
         </Button>
-        {!product && (
-          <p className="text-sm text-muted-foreground">{t("photosLater")}</p>
-        )}
       </div>
     </form>
   );

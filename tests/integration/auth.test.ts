@@ -3,6 +3,7 @@ import {
   GET as getProfile,
   PATCH as patchProfile,
 } from "@/app/api/v1/account/profile/route";
+import { POST as demo } from "@/app/api/v1/auth/demo/route";
 import { POST as login } from "@/app/api/v1/auth/login/route";
 import { POST as logout } from "@/app/api/v1/auth/logout/route";
 import { GET as me } from "@/app/api/v1/auth/me/route";
@@ -11,6 +12,7 @@ import { POST as reset } from "@/app/api/v1/auth/password/reset/route";
 import { POST as register } from "@/app/api/v1/auth/register/route";
 import { closePool, query } from "@/lib/db";
 import type { EmailMessage } from "@/lib/email";
+import { getServerEnv } from "@/lib/env/server";
 import { resetDatabase } from "./helpers";
 import {
   clearCookies,
@@ -253,5 +255,28 @@ describe("profile", () => {
     expect(
       await (await patch({ name: "Аида", phone: "" })).json(),
     ).toMatchObject({ phone: null });
+  });
+});
+
+describe("demo sign-in", () => {
+  // Environment variables are read once, so the switch itself is replaced.
+  it("does not exist until it is switched on", async () => {
+    const response = await send(demo, { role: "admin" });
+    expect(response.status).toBe(404);
+    expect(await query("SELECT id FROM users")).toEqual([]);
+  });
+
+  it("opens the shared account of the chosen role", async () => {
+    getServerEnv().DEMO_LOGIN = "true";
+    try {
+      expect((await send(demo, { role: "owner" })).status).toBe(400);
+      for (const role of ["customer", "admin", "admin"]) {
+        expect((await send(demo, { role })).status).toBe(200);
+        expect(await (await currentUser()).json()).toMatchObject({ role });
+      }
+      expect(await query("SELECT id FROM users")).toHaveLength(2);
+    } finally {
+      getServerEnv().DEMO_LOGIN = undefined;
+    }
   });
 });

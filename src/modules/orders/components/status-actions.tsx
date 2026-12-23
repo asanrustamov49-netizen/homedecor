@@ -52,6 +52,7 @@ export function StatusActions({ orderId, status }: StatusActionsProps) {
             <Button
               key={toStatus}
               type="button"
+              variant="main"
               disabled={isPending}
               onClick={() => void change(toStatus)}
             >

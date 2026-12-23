@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { LoginForm } from "@/modules/auth/components/credentials-form";
+import { DemoLogin } from "@/modules/auth/components/demo-login";
+import { isDemoLoginEnabled } from "@/modules/auth/demo";
 import { AuthLink, getNextPath } from "../auth-links";
 import { FormSkeleton } from "../form-skeleton";
 
@@ -20,8 +22,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
   return (
     <>
+      {isDemoLoginEnabled() && <DemoLogin nextPath={nextPath} />}
       <LoginForm nextPath={nextPath} />
-      <div className="grid justify-items-start gap-2 text-sm">
+      <div className="grid justify-items-start text-sm">
         <AuthLink pathname="/register" nextPath={nextPath}>
           {t("toRegister")}
         </AuthLink>

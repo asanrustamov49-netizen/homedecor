@@ -30,6 +30,10 @@ export const loginSchema = z.object({
   password: z.string("required").min(1, "required").max(128, "password_long"),
 });
 
+export const demoLoginSchema = z.object({
+  role: z.enum(["customer", "admin"]),
+});
+
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z.object({ password: newPasswordSchema });

@@ -228,3 +228,14 @@ test("the sorting list works from the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/sort=newest/);
 });
+
+test("the product photos move with the arrows", async ({ page }) => {
+  await page.goto("/ru/product/sofa-naryn");
+  const previous = page.getByRole("button", { name: "Предыдущее фото" });
+  await expect(previous).toBeDisabled();
+  await page.getByRole("button", { name: "Следующее фото" }).click();
+  await expect(previous).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Показать фото 2" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});

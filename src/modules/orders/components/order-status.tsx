@@ -13,7 +13,7 @@ export function OrderStatus({ status }: { status: Status }) {
           ? "bg-muted text-muted-foreground"
           : status === "delivered"
             ? "bg-primary text-primary-foreground"
-            : "bg-saffron",
+            : "bg-accent text-primary",
       )}
     >
       {t(status)}

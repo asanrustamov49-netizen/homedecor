@@ -1,11 +1,11 @@
 "use client";
 
+import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormError } from "@/components/shared/form-field";
 import { QuantityInput } from "@/components/shared/quantity-input";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
 import { useViewer } from "@/lib/auth/viewer-store";
 import { ApiError } from "@/lib/http/client";
 import { Link } from "@/lib/i18n/navigation";
@@ -50,12 +50,15 @@ export function AddToCart({ variantId, price, maxQuantity }: AddToCartProps) {
             />
           )}
           {inCart > 0 && (
-            <Notice>
-              {t("inCart", { count: inCart })}{" "}
-              <Link href="/cart" className="underline underline-offset-4">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-accent pl-4 text-sm">
+              <p role="status">{t("inCart", { count: inCart })}</p>
+              <Link
+                href="/cart"
+                className="flex min-h-11 items-center px-4 font-semibold text-primary underline-offset-4 hover:underline"
+              >
                 {t("goToCart")}
               </Link>
-            </Notice>
+            </div>
           )}
         </div>
         <div className="flex items-center gap-4 lg:flex-1">
@@ -67,6 +70,7 @@ export function AddToCart({ variantId, price, maxQuantity }: AddToCartProps) {
           </p>
           <Button
             type="button"
+            variant="main"
             disabled={!isReady || canAdd === 0 || change.isPending}
             onClick={() =>
               change.mutate(
@@ -76,6 +80,7 @@ export function AddToCart({ variantId, price, maxQuantity }: AddToCartProps) {
             }
             className="min-h-12 flex-1 text-base"
           >
+            {maxQuantity > 0 && <ShoppingBag aria-hidden className="size-5" />}
             {maxQuantity === 0 ? t("unavailable") : t("add")}
           </Button>
         </div>

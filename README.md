@@ -161,6 +161,7 @@ Fill in the values required by the features currently implemented.
 | `TEST_DATABASE_URL`                | Separate database whose data tests may delete                    | For integration tests            |
 | `RESEND_API_KEY`, `EMAIL_FROM`     | Resend key and verified sender for password reset letters        | Password reset in production     |
 | `BLOB_READ_WRITE_TOKEN`            | Vercel Blob token for product photos                             | Photo upload in production       |
+| `DEMO_LOGIN`                       | `true` lets anyone sign in as a demo customer or administrator   | Shops with demo data only        |
 | `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk                         | Local production builds only     |
 | `NEXT_PUBLIC_APP_URL`              | Public address of the site: links in letters, canonical, sitemap | Production, set before the build |
 
@@ -272,7 +273,7 @@ npm run test:e2e
 
 `typecheck` generates the Next.js route types first. `npm test` needs `TEST_DATABASE_URL`; `npm run test:unit` runs without a database. The same checks run in GitHub Actions.
 
-`test:e2e` drives a browser against the production build. It needs a migrated and seeded database and creates users, products and orders there, so never point it at production. Set `EMAIL_TRANSPORT=local` and `IMAGE_STORAGE=local` for it.
+`test:e2e` drives a browser against the production build. It needs a migrated and seeded database and creates users, products and orders there, so never point it at production. Set `DEMO_LOGIN=true`, `EMAIL_TRANSPORT=local` and `IMAGE_STORAGE=local` for it.
 
 A local database for tests can be started with Docker:
 

@@ -77,17 +77,23 @@ export default async function AdminOrdersPage({
                   {order.orderNumber}
                 </Link>
               </td>
-              <td className="whitespace-nowrap tabular-nums">
+              <td
+                data-label={t("date")}
+                className="whitespace-nowrap tabular-nums"
+              >
                 {format.dateTime(new Date(order.createdAt), {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
               </td>
-              <td>{order.customerName}</td>
-              <td className="whitespace-nowrap tabular-nums">
+              <td data-label={t("customer")}>{order.customerName}</td>
+              <td
+                data-label={t("total")}
+                className="whitespace-nowrap tabular-nums"
+              >
                 {formatPrice(order.total)}
               </td>
-              <td>
+              <td data-label={t("state")}>
                 <OrderStatus status={order.status} />
               </td>
             </tr>

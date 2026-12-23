@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -22,22 +23,23 @@ export default async function AdminLayout({
 
   return (
     <>
-      <header className="border-b border-border">
-        <div className="page-container flex flex-wrap items-center gap-x-8 py-2">
+      <header className="sticky top-0 z-30 border-b border-border bg-background">
+        <div className="page-container flex flex-wrap items-center gap-x-2 gap-y-1 py-2 lg:gap-x-8">
           <Logo />
-          <div className="ml-auto flex items-center gap-2 lg:order-last">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:order-last">
             <Link
               href="/"
-              className="flex min-h-11 items-center px-2 text-sm underline-offset-4 hover:underline"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-sm hover:bg-accent"
             >
-              {t("toShop")}
+              <Store aria-hidden className="size-5" strokeWidth={1.75} />
+              <span className="max-sm:sr-only">{t("toShop")}</span>
             </Link>
             <Suspense fallback={<div className="h-11 w-20" />}>
               <LanguageSwitcher />
             </Suspense>
           </div>
           <div className="w-full min-w-0 lg:w-auto">
-            <Suspense fallback={<div className="h-11" />}>
+            <Suspense fallback={<div className="h-14 lg:h-11" />}>
               <AdminNav />
             </Suspense>
           </div>
@@ -46,7 +48,7 @@ export default async function AdminLayout({
       <main
         id="content"
         tabIndex={-1}
-        className="page-container py-10 outline-none"
+        className="page-container py-6 outline-none lg:py-10"
       >
         <Suspense fallback={<Skeleton className="h-96" />}>{children}</Suspense>
       </main>

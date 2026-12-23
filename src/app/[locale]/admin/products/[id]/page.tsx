@@ -29,7 +29,7 @@ export default async function EditProductPage({
           {product.isActive ? (
             <Link
               href={`/product/${product.slug}`}
-              className="mt-2 inline-block text-sm underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
             >
               {t("openInShop")}
             </Link>

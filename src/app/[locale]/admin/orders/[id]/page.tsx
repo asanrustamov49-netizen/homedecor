@@ -1,4 +1,6 @@
-import { getFormatter } from "next-intl/server";
+import { Phone } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Button } from "@/components/ui/button";
 import { requirePageAdmin } from "@/lib/auth/access";
 import { orNotFound } from "@/lib/http/page-errors";
 import { parseId } from "@/lib/http/params";
@@ -12,7 +14,8 @@ export default async function AdminOrderPage({
 }: PageProps<"/[locale]/admin/orders/[id]">) {
   const { id } = await params;
   await requirePageAdmin(`/admin/orders/${id}`);
-  const [format, order] = await Promise.all([
+  const [t, format, order] = await Promise.all([
+    getTranslations("Admin"),
     getFormatter(),
     orNotFound(async () => getOrder(parseId(id))),
   ]);
@@ -29,10 +32,18 @@ export default async function AdminOrderPage({
             dateStyle: "long",
             timeStyle: "short",
           })}
-          , {order.email}
         </p>
+        <p className="wrap-anywhere text-muted-foreground">{order.email}</p>
       </div>
-      <StatusActions orderId={order.id} status={order.status} />
+      <div className="flex flex-wrap items-start gap-3">
+        <StatusActions orderId={order.id} status={order.status} />
+        <Button asChild variant="outline">
+          <a href={`tel:${order.phone}`}>
+            <Phone aria-hidden className="size-4" />
+            {t("call")}
+          </a>
+        </Button>
+      </div>
       <OrderDetails order={order} />
     </div>
   );

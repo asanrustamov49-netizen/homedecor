@@ -20,11 +20,11 @@ export default async function AdminPage() {
       <h1 className="text-3xl">{t("summary")}</h1>
       <section>
         <h2 className="mb-4 text-xl">{t("orders")}</h2>
-        <ul className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {ORDER_STATUSES.map((status) => (
             <li
               key={status}
-              className="relative bg-background p-5 hover:bg-secondary"
+              className="relative rounded-md bg-secondary p-4 transition-colors hover:bg-accent"
             >
               <Link
                 href={`/admin/orders?status=${status}`}
@@ -57,9 +57,11 @@ export default async function AdminPage() {
                     {variant.name[locale]}
                   </Link>
                 </td>
-                <td>{colorName(variant.color)}</td>
-                <td>{variant.sku}</td>
-                <td className="tabular-nums">{variant.stockQuantity}</td>
+                <td data-label={t("color")}>{colorName(variant.color)}</td>
+                <td data-label={t("sku")}>{variant.sku}</td>
+                <td data-label={t("stock")} className="tabular-nums">
+                  {variant.stockQuantity}
+                </td>
               </tr>
             ))}
           </AdminTable>
