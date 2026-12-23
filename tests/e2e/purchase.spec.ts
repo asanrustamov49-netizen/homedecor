@@ -172,4 +172,6 @@ test("the next order remembers the phone and the address", async ({ page }) => {
   await page.goto("/ru/checkout");
   await expect(page.getByLabel("Телефон")).toHaveValue("+996555123456");
   await expect(page.getByLabel("Адрес")).toHaveValue("ул. Токтогула, 1");
+  await submit(page).click();
+  await expect(page).toHaveURL(/\/account\/orders\/\d+\?created=1$/);
 });

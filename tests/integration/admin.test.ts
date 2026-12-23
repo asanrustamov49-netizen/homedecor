@@ -378,6 +378,23 @@ it("counts sales without cancelled and old orders", async () => {
   expect(sales[2].total).toBe(sales[0].total * 2);
 });
 
+it("starts a new day of sales at midnight in Bishkek", async () => {
+  await createProduct(product());
+  const today = await orderPieces(1, 1);
+  const yesterday = await orderPieces(1, 1);
+  await query(
+    `UPDATE orders SET created_at =
+       date_trunc('day', now() AT TIME ZONE 'Asia/Bishkek')
+         AT TIME ZONE 'Asia/Bishkek'
+       - CASE id WHEN $1 THEN interval '1 second' ELSE interval '0' END
+     WHERE id IN ($1, $2)`,
+    [yesterday.id, today.id],
+  );
+
+  const { sales } = await getShopSummary();
+  expect(sales.map(({ count }) => count)).toEqual([1, 2, 2]);
+});
+
 it("finds products by state", async () => {
   const page = { page: 1, limit: 20 };
   const { id } = await createProduct(product());

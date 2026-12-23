@@ -13,7 +13,7 @@ export function FilterTabs({ label, tabs }: FilterTabsProps) {
       aria-label={label}
       className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0"
     >
-      <ul className="flex gap-2 py-1">
+      <ul className="flex gap-2 py-1 md:flex-wrap">
         {tabs.map(({ href, name, count, isCurrent }) => (
           <li key={href}>
             <Link
