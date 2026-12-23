@@ -9,7 +9,7 @@ type AdminTableProps = { headers: ReactNode[]; children: ReactNode };
 
 export function AdminTable({ headers, children }: AdminTableProps) {
   return (
-    <div className="md:overflow-x-auto">
+    <div className="md:overflow-x-auto md:rounded-lg md:bg-card md:px-5 md:py-2">
       <table className={styles.table}>
         <thead>
           <tr>

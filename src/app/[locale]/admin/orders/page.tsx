@@ -7,6 +7,8 @@ import { paginationSchema } from "@/lib/http/pagination";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { AdminTable } from "@/modules/admin/components/admin-table";
+import { PageHeader } from "@/modules/admin/components/page-header";
+import { OrderPhotos } from "@/modules/orders/components/order-photos";
 import { OrderStatus } from "@/modules/orders/components/order-status";
 import { listOrders } from "@/modules/orders/orders";
 import { adminOrderFiltersSchema } from "@/modules/orders/schemas";
@@ -27,8 +29,8 @@ export default async function AdminOrdersPage({
   ]);
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <h1 className="text-3xl">{t("orders")}</h1>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHeader title={t("orders")} text={t("ordersText")} />
       <form role="search" className="flex flex-wrap gap-3">
         <Input
           type="search"
@@ -60,6 +62,9 @@ export default async function AdminOrdersPage({
       ) : (
         <AdminTable
           headers={[
+            <span key="photo" className="sr-only">
+              {t("photos")}
+            </span>,
             t("number"),
             t("date"),
             t("customer"),
@@ -69,6 +74,9 @@ export default async function AdminOrdersPage({
         >
           {orders.items.map((order) => (
             <tr key={order.id}>
+              <td data-photo className="md:w-32">
+                <OrderPhotos photos={order.photos} />
+              </td>
               <td>
                 <Link
                   href={`/admin/orders/${order.id}`}
@@ -79,7 +87,7 @@ export default async function AdminOrdersPage({
               </td>
               <td
                 data-label={t("date")}
-                className="whitespace-nowrap tabular-nums"
+                className="tabular-nums md:whitespace-nowrap"
               >
                 {format.dateTime(new Date(order.createdAt), {
                   dateStyle: "medium",

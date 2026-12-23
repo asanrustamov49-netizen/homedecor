@@ -8,6 +8,11 @@ import { paginationSchema } from "@/lib/http/pagination";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { AdminTable } from "@/modules/admin/components/admin-table";
+import { PageHeader } from "@/modules/admin/components/page-header";
+import { Visibility } from "@/modules/admin/components/visibility";
+import { listAllCategories } from "@/modules/catalog/manage-categories";
+import { NewProductButton } from "@/modules/product/components/new-product-button";
+import { StockLevel } from "@/modules/product/components/stock-level";
 import { listAdminProducts } from "@/modules/product/manage-products";
 
 export default async function ProductsPage({
@@ -17,20 +22,18 @@ export default async function ProductsPage({
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const { page } = paginationSchema.parse(params);
-  const [t, locale, products] = await Promise.all([
+  const [t, locale, products, categories] = await Promise.all([
     getTranslations("Admin"),
     getLocale(),
     listAdminProducts(q, { page, limit: 20 }),
+    listAllCategories(),
   ]);
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl">{t("products")}</h1>
-        <Button asChild>
-          <Link href="/admin/products/new">{t("addProduct")}</Link>
-        </Button>
-      </div>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHeader title={t("products")} text={t("productsText")}>
+        <NewProductButton categories={categories} />
+      </PageHeader>
       <form role="search" className="flex max-w-lg gap-3">
         <Input
           type="search"
@@ -61,7 +64,7 @@ export default async function ProductsPage({
           {products.items.map((product) => (
             <tr key={product.id}>
               <td data-photo className="md:w-20">
-                <div className="relative aspect-4/3 w-16 overflow-hidden rounded-sm bg-muted">
+                <div className="relative size-16 overflow-hidden rounded-md bg-muted">
                   <Photo src={product.imageUrl} alt="" sizes="64px" />
                 </div>
               </td>
@@ -82,11 +85,11 @@ export default async function ProductsPage({
                   ? "—"
                   : formatPrice(product.minPrice)}
               </td>
-              <td data-label={t("stock")} className="tabular-nums">
-                {product.stockQuantity}
+              <td data-label={t("stock")}>
+                <StockLevel quantity={product.stockQuantity} />
               </td>
               <td data-label={t("state")}>
-                {product.isActive ? t("visible") : t("hidden")}
+                <Visibility isActive={product.isActive} />
               </td>
             </tr>
           ))}

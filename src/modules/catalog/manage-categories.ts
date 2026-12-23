@@ -9,6 +9,8 @@ import { revalidateCatalog } from "./revalidate";
 export type AdminCategory = CategoryInput & {
   id: number;
   productCount: number;
+  /** Its own photo or the photo of one of its products. */
+  imageUrl: string | null;
 };
 
 type CategoryRow = Omit<AdminCategory, "name" | "description"> & {
@@ -25,7 +27,13 @@ export async function listAllCategories(): Promise<AdminCategory[]> {
            is_active AS "isActive", name_ru AS "nameRu", name_ky AS "nameKy",
            description_ru AS "descriptionRu", description_ky AS "descriptionKy",
            (SELECT count(*) FROM products WHERE category_id = c.id)
-             AS "productCount"
+             AS "productCount",
+           COALESCE(image_url, (
+             SELECT i.image_url FROM product_images i
+             JOIN products p ON p.id = i.product_id
+             WHERE p.category_id = c.id AND p.is_active
+             ORDER BY p.id, i.sort_order, i.id LIMIT 1
+           )) AS "imageUrl"
     FROM categories c
     ORDER BY sort_order, id
   `);

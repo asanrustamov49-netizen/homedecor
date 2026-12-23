@@ -1,8 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { Photo } from "@/components/shared/photo";
 import { requirePageAdmin } from "@/lib/auth/access";
 import { Link } from "@/lib/i18n/navigation";
 import { AdminTable } from "@/modules/admin/components/admin-table";
+import { PageHeader } from "@/modules/admin/components/page-header";
+import { Visibility } from "@/modules/admin/components/visibility";
+import { NewCategoryButton } from "@/modules/catalog/components/new-category-button";
 import { listAllCategories } from "@/modules/catalog/manage-categories";
 
 export default async function CategoriesPage() {
@@ -17,15 +20,15 @@ export default async function CategoriesPage() {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl">{t("categories")}</h1>
-        <Button asChild>
-          <Link href="/admin/categories/new">{t("addCategory")}</Link>
-        </Button>
-      </div>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHeader title={t("categories")} text={t("categoriesText")}>
+        <NewCategoryButton categories={categories} />
+      </PageHeader>
       <AdminTable
         headers={[
+          <span key="photo" className="sr-only">
+            {t("photos")}
+          </span>,
           t("name"),
           t("parent"),
           t("products"),
@@ -35,6 +38,11 @@ export default async function CategoriesPage() {
       >
         {categories.map((category) => (
           <tr key={category.id}>
+            <td data-photo className="md:w-20">
+              <div className="relative size-16 overflow-hidden rounded-md bg-muted">
+                <Photo src={category.imageUrl} alt="" sizes="64px" />
+              </div>
+            </td>
             <td>
               <Link
                 href={`/admin/categories/${category.id}`}
@@ -56,7 +64,7 @@ export default async function CategoriesPage() {
               {category.sortOrder}
             </td>
             <td data-label={t("state")}>
-              {category.isActive ? t("visible") : t("hidden")}
+              <Visibility isActive={category.isActive} />
             </td>
           </tr>
         ))}

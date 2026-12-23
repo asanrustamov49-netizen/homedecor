@@ -1,15 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { register } from "./helpers";
-
-async function expectAccessible(page: import("@playwright/test").Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(
-    violations.map(({ id, nodes }) => [id, nodes.map((n) => n.html)]),
-  ).toEqual([]);
-}
+import { expectAccessible, register } from "./helpers";
 
 for (const path of [
   "/ru",

@@ -14,6 +14,8 @@ export type OrderSummary = {
   /** Pieces in the order. */
   itemCount: number;
   customerName: string;
+  /** Up to three photos of what was ordered. */
+  photos: string[];
   createdAt: string;
 };
 
@@ -59,7 +61,11 @@ const SUMMARY_COLUMNS = `
   o.id, o.order_number AS "orderNumber", o.status, o.total,
   o.customer_name AS "customerName", o.created_at AS "createdAt",
   (SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_id = o.id)
-    AS "itemCount"
+    AS "itemCount",
+  ARRAY(
+    SELECT image_url FROM order_items
+    WHERE order_id = o.id AND image_url IS NOT NULL ORDER BY id LIMIT 3
+  ) AS photos
 `;
 
 type WithDate<Row> = Omit<Row, "createdAt"> & { createdAt: Date };

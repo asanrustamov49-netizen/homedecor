@@ -21,7 +21,7 @@ export default async function AdminOrderPage({
   ]);
 
   return (
-    <div className="grid max-w-4xl gap-8">
+    <div className="grid max-w-4xl gap-6">
       <div>
         <div className="flex flex-wrap items-center gap-4">
           <h1 className="text-3xl">{order.orderNumber}</h1>
@@ -44,7 +44,9 @@ export default async function AdminOrderPage({
           </a>
         </Button>
       </div>
-      <OrderDetails order={order} />
+      <div className="rounded-lg bg-card p-5 lg:p-6">
+        <OrderDetails order={order} />
+      </div>
     </div>
   );
 }

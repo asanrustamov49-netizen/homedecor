@@ -32,9 +32,17 @@ type CategoryFormProps = {
   category?: AdminCategory;
   /** Categories that can be chosen as a parent. */
   parents: AdminCategory[];
+  /** In a window the list is already behind the form. */
+  onSaved?: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 };
 
-export function CategoryForm({ category, parents }: CategoryFormProps) {
+export function CategoryForm({
+  category,
+  parents,
+  onSaved,
+  onDirtyChange,
+}: CategoryFormProps) {
   const t = useTranslations("Admin");
   const locale = useLocale();
   const router = useRouter();
@@ -55,7 +63,9 @@ export function CategoryForm({ category, parents }: CategoryFormProps) {
     },
   });
   const { errors, isSubmitting, isSubmitSuccessful, isDirty } = formState;
-  useUnsavedWarning(isDirty && !isSubmitSuccessful, t("leaveQuestion"));
+  const isUnsaved = isDirty && !isSubmitSuccessful;
+  useUnsavedWarning(isUnsaved, t("leaveQuestion"));
+  useEffect(() => onDirtyChange?.(isUnsaved), [isUnsaved, onDirtyChange]);
 
   // Next.js keeps a left page hidden, so it would reopen with old values.
   useEffect(
@@ -67,7 +77,11 @@ export function CategoryForm({ category, parents }: CategoryFormProps) {
   );
 
   function openList() {
-    router.push("/admin/categories");
+    if (onSaved) {
+      onSaved();
+    } else {
+      router.push("/admin/categories");
+    }
     router.refresh();
   }
 

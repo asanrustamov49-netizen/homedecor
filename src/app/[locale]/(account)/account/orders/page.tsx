@@ -7,6 +7,7 @@ import { requirePageUser } from "@/lib/auth/access";
 import { paginationSchema } from "@/lib/http/pagination";
 import { Link } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
+import { OrderPhotos } from "@/modules/orders/components/order-photos";
 import { OrderStatus } from "@/modules/orders/components/order-status";
 import { listOrders } from "@/modules/orders/orders";
 
@@ -40,9 +41,10 @@ export default async function OrdersPage({
           {orders.items.map((order) => (
             <li
               key={order.id}
-              className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-border py-5 hover:bg-secondary/50"
+              className="relative flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-border py-5 hover:bg-secondary/50"
             >
-              <div>
+              <OrderPhotos photos={order.photos} />
+              <div className="mr-auto">
                 <Link
                   href={`/account/orders/${order.id}`}
                   className="font-medium after:absolute after:inset-0"

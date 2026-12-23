@@ -16,6 +16,11 @@
 
   tbody tr {
     position: relative;
+    transition: background-color 150ms;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
   }
 
   // The link of the row opens it from any place.
@@ -57,6 +62,7 @@
       padding: 16px;
       border: 1px solid var(--border);
       border-radius: 14px;
+      background-color: var(--card);
     }
 
     td {
@@ -80,7 +86,7 @@
     }
 
     tr:has([data-photo]) {
-      grid-template-columns: 64px 1fr 1fr;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
 
       td:not([data-label], [data-photo]) {
         grid-column: 2 / -1;

@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ConfirmButton } from "@/components/shared/confirm-button";
 import { FormError } from "@/components/shared/form-field";
 import { Photo } from "@/components/shared/photo";
@@ -12,6 +12,7 @@ import { api, ApiError } from "@/lib/http/client";
 import { MAX_IMAGE_BYTES } from "../image-limits";
 import type { EditableProduct } from "../manage-products";
 import type { ProductImage } from "../product";
+import { PhotoDrop } from "./photo-drop";
 
 type ImageManagerProps = {
   product: Pick<EditableProduct, "id" | "images" | "variants">;
@@ -20,7 +21,6 @@ type ImageManagerProps = {
 export function ImageManager({ product }: ImageManagerProps) {
   const t = useTranslations("Admin");
   const colorName = useTranslations("Colors");
-  const inputId = useId();
   const [images, setImages] = useState(product.images);
   const [progress, setProgress] = useState<number>();
   const [isBusy, setIsBusy] = useState(false);
@@ -89,15 +89,15 @@ export function ImageManager({ product }: ImageManagerProps) {
   }
 
   return (
-    <section className="grid gap-5">
+    <section className="@container grid gap-5 rounded-lg bg-card p-5 lg:p-6">
       <h2 className="text-xl">{t("photos")}</h2>
       <FormError code={errorCode} />
-      <ul className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid gap-5 @sm:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4">
         {images.map((image, index) => {
           const number = index + 1;
           return (
             <li key={image.id} className="grid content-start gap-2">
-              <div className="relative aspect-4/3 overflow-hidden bg-muted">
+              <div className="relative aspect-4/3 overflow-hidden rounded-md bg-muted">
                 <Photo
                   src={image.url}
                   alt={t("photoNumber", { number })}
@@ -169,33 +169,15 @@ export function ImageManager({ product }: ImageManagerProps) {
           );
         })}
       </ul>
-      <div className="grid justify-items-start gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium">
-          {t("addPhotos")}
-        </label>
-        <input
-          id={inputId}
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          disabled={isBusy}
-          onChange={({ target }) => {
-            const files = [...(target.files ?? [])];
-            target.value = "";
-            void upload(files);
-          }}
-          className="max-w-full text-sm file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-input file:bg-card file:px-6 file:font-medium file:transition-colors hover:file:border-primary hover:file:bg-accent"
+      <PhotoDrop disabled={isBusy} onFiles={(files) => void upload(files)} />
+      {progress !== undefined && (
+        <progress
+          aria-label={t("uploading")}
+          value={progress}
+          max={100}
+          className="w-full accent-primary"
         />
-        <p className="text-sm text-muted-foreground">{t("photoHint")}</p>
-        {progress !== undefined && (
-          <progress
-            aria-label={t("uploading")}
-            value={progress}
-            max={100}
-            className="w-64 max-w-full accent-primary"
-          />
-        )}
-      </div>
+      )}
     </section>
   );
 }

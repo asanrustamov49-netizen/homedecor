@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { Photo } from "@/components/shared/photo";
 import { requirePageAdmin } from "@/lib/auth/access";
 import { orNotFound } from "@/lib/http/page-errors";
 import { parseId } from "@/lib/http/params";
@@ -22,9 +23,12 @@ export default async function EditProductPage({
   ]);
 
   return (
-    <div className="grid grid-cols-1 gap-12">
+    <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+          <Photo src={product.images[0]?.url ?? null} alt="" sizes="80px" />
+        </div>
+        <div className="mr-auto min-w-0 flex-1">
           <h1 className="text-3xl">{product.name[locale]}</h1>
           {product.isActive ? (
             <Link

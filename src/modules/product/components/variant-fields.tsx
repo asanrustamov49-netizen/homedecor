@@ -1,23 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useFieldArray, type UseFormReturn } from "react-hook-form";
+import { Controller, useFieldArray } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input, Select } from "@/components/ui/field";
-import { COLORS } from "@/modules/catalog/attributes";
-import type { ProductInput } from "../admin-schemas";
-import { EMPTY_VARIANT, type ProductFormValues } from "../product-form-schema";
+import { Input } from "@/components/ui/field";
+import { EMPTY_VARIANT } from "../product-form-schema";
+import { suggestSku } from "../suggest";
+import { ColorField } from "./color-field";
+import type { ProductFormApi } from "./product-fields";
 
-type VariantFieldsProps = {
-  form: UseFormReturn<ProductFormValues, unknown, ProductInput>;
-};
-
-export function VariantFields({ form }: VariantFieldsProps) {
+export function VariantFields({ form }: { form: ProductFormApi }) {
   const t = useTranslations("Admin");
-  const colorName = useTranslations("Colors");
-  const { register, control, formState } = form;
+  const { register, control, getValues, formState } = form;
   const { fields, append, remove } = useFieldArray({
     control,
     name: "variants",
@@ -25,35 +21,42 @@ export function VariantFields({ form }: VariantFieldsProps) {
     keyName: "key",
   });
 
+  function add() {
+    const { slug, variants } = getValues();
+    const used = variants.map(({ sku }) => sku);
+    append({ ...EMPTY_VARIANT, sku: slug ? suggestSku(slug, used) : "" });
+  }
+
   return (
-    <section className="grid gap-5">
-      <h2 className="text-xl">{t("variants")}</h2>
+    <div className="@container grid gap-5">
+      <p className="text-sm text-muted-foreground">{t("variantsText")}</p>
       {fields.map((field, index) => {
         const errors = formState.errors.variants?.[index];
         return (
           <fieldset
             key={field.key}
-            className="grid gap-4 border-t border-border pt-5"
+            className="grid gap-4 rounded-md border border-border bg-card p-4"
           >
-            <legend className="float-left font-medium">
+            <legend className="float-left w-full font-medium">
               {t("variantNumber", { number: index + 1 })}
             </legend>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <FormField label={t("color")} errorCode={errors?.color?.message}>
-                {(attributes) => (
-                  <Select
-                    {...attributes}
-                    {...register(`variants.${index}.color`)}
-                  >
-                    {COLORS.map((color) => (
-                      <option key={color} value={color}>
-                        {colorName(color)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </FormField>
-              <FormField label={t("sku")} errorCode={errors?.sku?.message}>
+            <Controller
+              control={control}
+              name={`variants.${index}.color`}
+              render={({ field: { value, onChange } }) => (
+                <ColorField
+                  name={`color-${field.key}`}
+                  value={value}
+                  onChange={onChange}
+                />
+              )}
+            />
+            <div className="grid gap-4 @sm:grid-cols-2 @3xl:grid-cols-4">
+              <FormField
+                label={t("sku")}
+                hint={t("skuHint")}
+                errorCode={errors?.sku?.message}
+              >
                 {(attributes) => (
                   <Input
                     {...attributes}
@@ -72,6 +75,7 @@ export function VariantFields({ form }: VariantFieldsProps) {
               </FormField>
               <FormField
                 label={t("oldPrice")}
+                hint={t("oldPriceHint")}
                 errorCode={errors?.compareAtPrice?.message}
               >
                 {(attributes) => (
@@ -120,10 +124,10 @@ export function VariantFields({ form }: VariantFieldsProps) {
         variant="outline"
         className="justify-self-start"
         disabled={fields.length >= 30}
-        onClick={() => append(EMPTY_VARIANT)}
+        onClick={add}
       >
         {t("addVariant")}
       </Button>
-    </section>
+    </div>
   );
 }

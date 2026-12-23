@@ -1,12 +1,20 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { FormError } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/http/client";
 
-export function LogoutButton() {
+type LogoutButtonProps = Pick<
+  ComponentProps<typeof Button>,
+  "variant" | "className"
+>;
+
+export function LogoutButton({
+  variant = "outline",
+  className,
+}: LogoutButtonProps) {
   const t = useTranslations("Account");
   const locale = useLocale();
   const [isPending, setIsPending] = useState(false);
@@ -30,7 +38,8 @@ export function LogoutButton() {
     <div className="grid gap-3">
       <Button
         type="button"
-        variant="outline"
+        variant={variant}
+        className={className}
         disabled={isPending}
         onClick={logout}
       >

@@ -116,6 +116,16 @@ $float: cubic-bezier(0.5, 0, 0.1, 1);
   }
 }
 
+.dialog-panel {
+  animation:
+    fade-in 180ms ease-out,
+    rise 240ms $ease;
+
+  &[data-state="closed"] {
+    animation: fade-out 140ms ease-in forwards;
+  }
+}
+
 .drop-in {
   animation:
     fade-in 140ms ease-out,

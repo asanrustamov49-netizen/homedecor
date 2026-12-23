@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-import { register, uniqueEmail } from "./helpers";
+import { expectAccessible, register, uniqueEmail } from "./helpers";
 
 // A valid 2×2 PNG.
 const PHOTO = Buffer.from(
@@ -32,34 +32,61 @@ test("an administrator adds a product and delivers an order", async ({
   const slug = `e2e-stool-${Date.now()}`;
   const name = `Табурет ${slug.slice(-6)}`;
   await signInAsAdmin(page);
-  await page.goto("/ru/admin/products/new");
+  await page.goto("/ru/admin/products");
+  await page.getByRole("button", { name: "Добавить товар" }).click();
+  const dialog = page.getByRole("dialog", { name: "Новый товар" });
+  await expect(dialog.getByText("Что продаёте?")).toBeVisible();
+  await expectAccessible(page);
+  const photo = { name: "photo.png", mimeType: "image/png", buffer: PHOTO };
+  await dialog.getByLabel("Добавить фото").setInputFiles(photo);
+  await expect(dialog.getByRole("img", { name: "Фото 1" })).toBeVisible();
 
   // A mistake is shown at its field and does not clear the form.
   await page.getByLabel("Название на русском").fill(name);
   await page.getByLabel("Название на кыргызском").fill(name);
+  await expect(page.getByLabel("Адрес страницы")).toHaveValue(/^taburet-/);
   await page.getByLabel("Адрес страницы").fill("cushion-kyrchyn");
-  await page.getByLabel("Категория").selectOption({ label: "Стулья" });
-  await page.getByLabel("Артикул").fill(slug);
+  await dialog.getByRole("button", { name: "Далее" }).click();
+  await expect(dialog.getByText("Заполните это поле")).toBeVisible();
+  await dialog.getByText("Стулья", { exact: true }).click();
+  await dialog.getByRole("button", { name: "Далее" }).click();
+  await expect(dialog.getByLabel("Артикул")).toHaveValue("CUSHION-KYRCHYN-1");
+  await dialog.getByLabel("Артикул").fill(slug);
+  await dialog.getByRole("radio", { name: "Синий" }).press("Space");
+  await expectAccessible(page);
   await page.getByLabel("Цена, сом", { exact: true }).fill("12500,505");
   await page.getByLabel("Остаток").fill("7");
-  await page.getByRole("button", { name: "Сохранить" }).click();
+  await dialog.getByRole("button", { name: "Далее" }).click();
   await expect(page.getByText("Проверьте цену")).toBeVisible();
   await page.getByLabel("Цена, сом", { exact: true }).fill("12500,50");
-  await page.getByRole("button", { name: "Сохранить" }).click();
+  await dialog.getByRole("button", { name: "Далее" }).click();
+  const heading = dialog.getByRole("heading", { name: "Расскажите о товаре" });
+  await expect(heading).toBeFocused();
+
+  // A filled window is not closed by an accidental key.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Назад" }).last().click();
+  await expect(heading).toBeVisible();
+  await dialog.getByRole("button", { name: "Добавить товар" }).click();
   await expect(page.getByText("Такой адрес уже занят")).toBeVisible();
   await expect(page.getByLabel("Название на русском")).toHaveValue(name);
 
   await page.getByLabel("Адрес страницы").fill(slug);
-  await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page).toHaveURL(/\/admin\/products\/\d+$/);
-  const productUrl = page.url();
-  await page.getByRole("link", { name: "Товары", exact: true }).click();
-  await page.getByRole("link", { name: "Добавить товар" }).click();
-  await expect(page).toHaveURL(/\/products\/new$/);
+  await dialog.getByRole("button", { name: "Далее" }).click();
   await expect(
-    page.getByRole("textbox", { name: "Название на русском" }),
-  ).toHaveValue("");
-  await page.goto(productUrl);
+    dialog.getByRole("heading", { name: "Сколько стоит" }),
+  ).toBeFocused();
+  // The second click of a double click does not skip a step.
+  await dialog.getByRole("button", { name: "Далее" }).dblclick();
+  await expect(heading).toBeVisible();
+  await dialog.getByRole("button", { name: "Добавить товар" }).click();
+  await expect(dialog.getByText("Товар добавлен")).toBeVisible();
+  await dialog.getByRole("button", { name: "Добавить ещё один" }).click();
+  await expect(page.getByLabel("Название на русском")).toHaveValue("");
+  await dialog.getByRole("button", { name: "Закрыть" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("link", { name }).click();
+  await expect(page).toHaveURL(/\/admin\/products\/\d+$/);
   await expect(page.getByLabel("Цена, сом", { exact: true })).toHaveValue(
     "12500,50",
   );
@@ -72,8 +99,7 @@ test("an administrator adds a product and delivers an order", async ({
     buffer: Buffer.from("not a photo"),
   });
   await expect(page.getByText("Нужен файл JPEG")).toBeVisible();
-  const photo = { name: "photo.png", mimeType: "image/png", buffer: PHOTO };
-  await files.setInputFiles([photo, photo]);
+  await files.setInputFiles(photo);
   await expect(page.getByRole("img", { name: "Фото 2" })).toBeVisible();
   await expect(files).toBeEnabled();
   const firstSrc = await page
@@ -147,4 +173,16 @@ test("an administrator adds a product and delivers an order", async ({
   await expect(page).toHaveURL(/\/admin\/products$/);
   await page.goto(`/ru/product/${slug}`);
   await expect(page.getByText("Страница не найдена")).toBeVisible();
+});
+
+test("the admin pages are accessible", async ({ page }) => {
+  test.slow();
+  await signInAsAdmin(page);
+  for (const path of ["", "/orders", "/products", "/categories"]) {
+    await page.goto(`/ru/admin${path}`, { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("heading", { level: 1 }).filter({ visible: true }),
+    ).toBeVisible();
+    await expectAccessible(page);
+  }
 });
