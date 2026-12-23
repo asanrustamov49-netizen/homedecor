@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { NextIntlClientProvider, type Messages } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Geist, Geologica } from "next/font/google";
 import { HintLayer } from "@/components/shared/hint-layer";
 import { siteConfig } from "@/config/site";
@@ -21,6 +21,18 @@ const geologica = Geologica({
   variable: "--font-geologica",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
 });
+
+const SERVER_TEXTS = ["Admin", "Footer", "Home", "Metadata", "Pagination"];
+
+/**
+ * Every page carries the texts of its client components. The listed ones are
+ * read only on the server, and the admin layout adds its own.
+ */
+function forClient(messages: Messages): Partial<Messages> {
+  return Object.fromEntries(
+    Object.entries(messages).filter(([name]) => !SERVER_TEXTS.includes(name)),
+  );
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -45,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
-  const locale = await getLocale();
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
 
   return (
     <html
@@ -55,7 +67,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geologica.variable}`}
     >
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={forClient(messages)}>
           <Providers>
             {children}
             <HintLayer />

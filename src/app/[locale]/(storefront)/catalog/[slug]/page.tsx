@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { getAlternates } from "@/lib/i18n/alternates";
-import { getCategoryBySlug } from "@/modules/catalog/categories";
+import {
+  getCategoryBySlug,
+  listCategories,
+} from "@/modules/catalog/categories";
 import {
   CatalogResults,
   CatalogResultsSkeleton,
@@ -12,6 +15,12 @@ import {
 import { CategoryNav } from "@/modules/catalog/components/category-nav";
 
 type CategoryPageProps = PageProps<"/[locale]/catalog/[slug]">;
+
+/** The heading and the menu of known sections are built in advance. */
+export async function generateStaticParams() {
+  const categories = await listCategories();
+  return categories.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,

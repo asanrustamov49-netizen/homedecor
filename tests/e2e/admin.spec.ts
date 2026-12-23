@@ -202,3 +202,39 @@ test("the admin pages are accessible", async ({ page }) => {
     await expectAccessible(page);
   }
 });
+
+test("a photo of one colour is shown only with that colour", async ({
+  page,
+}) => {
+  const path = "/ru/product/sofa-karakol";
+  const photos = page.getByRole("main").getByRole("listitem").getByRole("img");
+  await signInAsAdmin(page);
+
+  const response = await page.request.get("/api/v1/products/sofa-karakol");
+  const { images, variants } = await response.json();
+  const image = images.at(-1);
+  const bind = (variantId: number | null) =>
+    page.evaluate(
+      async ([id, value]) =>
+        (
+          await fetch(`/api/v1/admin/images/${id}`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ variantId: value }),
+          })
+        ).status,
+      [image.id, variantId],
+    );
+  const src = encodeURIComponent(image.url);
+  const bound = photos.and(page.locator(`[src*="${src}&w="]`)).first();
+
+  expect(await bind(variants[1].id)).toBe(200);
+  await page.goto(`${path}?variant=${variants[1].id}`);
+  await expect(bound).toBeAttached();
+  await page.goto(`${path}?variant=${variants[0].id}`);
+  await expect(page.getByRole("button", { name: "В корзину" })).toBeVisible();
+  await expect(bound).toHaveCount(0);
+
+  await page.goto("/ru/account");
+  expect(await bind(null)).toBe(200);
+});
