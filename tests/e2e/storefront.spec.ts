@@ -137,3 +137,42 @@ test("a chosen filter can be removed above the products", async ({ page }) => {
     page.getByRole("checkbox", { name: "Только в наличии" }),
   ).toBeChecked();
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`pages and languages change with motion: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    const isAnimated = reducedMotion === "no-preference";
+    await page.emulateMedia({ reducedMotion });
+    // window.name survives the full page load of a language change.
+    await page.addInitScript(() => {
+      addEventListener("pagereveal", (event) => {
+        if (event.viewTransition) window.name += " language";
+      });
+      const watch = () => {
+        const isMoving = document
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation instanceof CSSAnimation &&
+              animation.animationName === "rise",
+          );
+        if (isMoving && !window.name.includes("page")) window.name += " page";
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+    const motion = () => page.evaluate(() => window.name.trim());
+
+    await page.goto("/ru/catalog");
+    await page.getByRole("link", { name: "Диван «Арашан»" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Диван «Арашан»",
+    );
+    await expect.poll(motion).toBe(isAnimated ? "page" : "");
+
+    await page.getByRole("link", { name: "Кыргызча" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ky");
+    await expect.poll(motion).toBe(isAnimated ? "page language" : "");
+  });
+}

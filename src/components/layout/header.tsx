@@ -36,7 +36,7 @@ export async function Header({
   const t = await getTranslations("Header");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background">
+    <header className="site-header sticky top-0 z-30 border-b border-border bg-background">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3"

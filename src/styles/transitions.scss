@@ -1,0 +1,117 @@
+// Motion answers an action of the visitor: a new page, another language, an
+// opened menu, a changed counter. It is short and never delays the first paint.
+$ease: cubic-bezier(0.2, 0, 0, 1);
+
+// Another language is a full page load, the browser animates it by itself.
+@view-transition {
+  navigation: auto;
+}
+
+// Clicks reach the page while it is still moving.
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: fade-out 120ms ease-out both;
+}
+
+::view-transition-new(.page-enter) {
+  animation:
+    fade-in 200ms ease-out 60ms both,
+    rise 280ms $ease 60ms both;
+}
+
+// The header stays in place above the moving page, and the filled half of the
+// language switch slides to the other language above the header.
+.site-header {
+  view-transition-name: site-header;
+}
+
+.language-current {
+  view-transition-name: language-current;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+
+::view-transition-group(language-current) {
+  z-index: 11;
+  animation-duration: 280ms;
+  animation-timing-function: $ease;
+}
+
+.menu-overlay {
+  animation: fade-in 200ms ease-out;
+
+  &[data-state="closed"] {
+    animation: fade-out 160ms ease-in forwards;
+  }
+}
+
+.menu-panel {
+  animation: slide-in 280ms $ease;
+
+  &[data-state="closed"] {
+    animation: slide-in 180ms ease-in reverse forwards;
+  }
+}
+
+.drop-in {
+  animation:
+    fade-in 140ms ease-out,
+    drop 180ms $ease;
+}
+
+.pop {
+  animation: pop 280ms $ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -117,7 +117,7 @@ function SearchBox({
         {isShown && t("found", { count: data.total })}
       </p>
       {isShown && (
-        <div className="absolute inset-x-0 top-full z-40 mt-2 max-h-[60vh] overflow-y-auto [--ring:var(--primary)] rounded-lg border border-border bg-background p-2">
+        <div className="drop-in absolute inset-x-0 top-full z-40 mt-2 max-h-[60vh] overflow-y-auto [--ring:var(--primary)] rounded-lg border border-border bg-background p-2">
           <ul onClick={() => setIsOpen(false)}>
             {matchingCategories.map((category) => (
               <li key={category.href}>

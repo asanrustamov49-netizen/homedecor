@@ -39,8 +39,8 @@ export function LanguageSwitcher({ onGreen = false }: { onGreen?: boolean }) {
             "relative grid h-9 min-w-11 place-items-center rounded-full px-2.5 transition-colors after:absolute after:inset-x-0 after:-inset-y-1 xl:px-4",
             locale === current
               ? onGreen
-                ? "bg-white text-primary"
-                : "bg-primary text-primary-foreground"
+                ? "language-current bg-white text-primary"
+                : "language-current bg-primary text-primary-foreground"
               : onGreen
                 ? "text-white hover:bg-white/15"
                 : "hover:bg-background",

@@ -34,7 +34,11 @@ export function FavoriteButton({
       <Heart
         aria-hidden
         strokeWidth={1.5}
-        className={cn("size-5", isSaved && "fill-primary text-primary")}
+        className={cn(
+          "size-5",
+          isSaved && "fill-primary text-primary",
+          isSaved && !toggle.isIdle && "pop",
+        )}
       />
     </button>
   );

@@ -7,6 +7,7 @@ import { routing } from "@/lib/i18n/routing";
 import { Providers } from "./providers";
 import "@/styles/tailwind.css";
 import "../globals.scss";
+import "@/styles/transitions.scss";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

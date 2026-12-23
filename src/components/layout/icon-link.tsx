@@ -35,9 +35,11 @@ export function IconLink({
       <span className="relative">
         <Icon aria-hidden className="size-6" strokeWidth={1.75} />
         {count > 0 && (
+          // A new count is a new element, so it pops again.
           <span
+            key={count}
             aria-hidden
-            className="absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums lg:bg-saffron lg:text-foreground"
+            className="pop absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums lg:bg-saffron lg:text-foreground"
           >
             {count > 99 ? "99+" : count}
           </span>
