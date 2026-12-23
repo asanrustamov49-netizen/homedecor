@@ -6,6 +6,8 @@ A furniture shop in Russian and Kyrgyz: catalog, cart, orders, customer account 
 
 Next.js 16 · React 19 · TypeScript · PostgreSQL
 
+**[Open the live shop](https://homedecor-blond.vercel.app)**
+
 [![CI](https://github.com/asanrustamov49-netizen/homedecor/actions/workflows/ci.yml/badge.svg)](https://github.com/asanrustamov49-netizen/homedecor/actions/workflows/ci.yml)
 
 </div>
@@ -21,7 +23,7 @@ This is a portfolio project: the goods are invented, everything else works.
 
 ## Try it in two minutes
 
-Open the sign-in page. With `DEMO_LOGIN=true` it has two buttons that need no password:
+Open the [sign-in page](https://homedecor-blond.vercel.app/ru/login). It has two demo buttons that need no password (locally they appear with `DEMO_LOGIN=true`):
 
 - **Customer:** find a product, add it to the cart, place an order and follow its status.
 - **Administrator:** confirm that order, change a price or stock, add a product with photos.
