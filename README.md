@@ -211,7 +211,6 @@ Do not put production secrets in GitHub source files. Preview and production env
 
 - Products, prices, stock and orders are invented. Photos come from Unsplash and show similar things.
 - With `DEMO_LOGIN=true` every visitor can change the shop as an administrator.
-- A missing product or section answers with status 200 and `noindex`, not 404: the frame of the page is sent before the product is looked up.
 - There is no online payment: an order is paid on delivery.
 - Structured data covers breadcrumbs only. Prices are not offered to Google, because nothing is really sold.
 - The site was not checked with a screen reader yet. Automatic checks (axe, WCAG 2.2 AA) pass.

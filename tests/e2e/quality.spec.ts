@@ -74,13 +74,18 @@ test("search engines get translations and no private pages", async ({
   expect(robots).toContain("Disallow: /ky/admin");
 });
 
-test("missing pages are closed to search engines", async ({ request }) => {
-  // The frame of these pages is sent before the product is looked up, so the
-  // status is already 200 and only the tag forbids indexing.
-  for (const path of ["/ru/product/none", "/ky/catalog/none", "/ru/unknown"]) {
-    expect(await (await request.get(path)).text(), path).toContain(
-      '<meta name="robots" content="noindex"',
-    );
+test("missing pages answer 404", async ({ request }) => {
+  for (const [path, title] of [
+    ["/ru/product/none", "Страница не найдена"],
+    ["/ky/product/none", "Барак табылган жок"],
+    ["/ky/catalog/none", "Барак табылган жок"],
+    ["/ru/unknown", "Страница не найдена"],
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    const html = await response.text();
+    expect(html, path).toContain(title);
+    expect(html, path).toContain('<meta name="robots" content="noindex"');
   }
   const product = await request.get("/ky/product/cushion-kyrchyn");
   expect(product.status()).toBe(200);
