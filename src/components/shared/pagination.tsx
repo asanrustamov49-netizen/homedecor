@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/lib/i18n/navigation";
+import { PageLink } from "./page-link";
 
 type PaginationProps = {
   page: number;
@@ -29,9 +29,9 @@ export async function Pagination({
     >
       {page > 1 && (
         <Button asChild variant="outline">
-          <Link href={hrefForPage(page - 1)} rel="prev">
+          <PageLink href={hrefForPage(page - 1)} rel="prev">
             {t("previous")}
-          </Link>
+          </PageLink>
         </Button>
       )}
       <span className="text-sm tabular-nums">
@@ -39,9 +39,9 @@ export async function Pagination({
       </span>
       {page < lastPage && (
         <Button asChild variant="outline">
-          <Link href={hrefForPage(page + 1)} rel="next">
+          <PageLink href={hrefForPage(page + 1)} rel="next">
             {t("next")}
-          </Link>
+          </PageLink>
         </Button>
       )}
     </nav>

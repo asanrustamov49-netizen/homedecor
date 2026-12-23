@@ -34,7 +34,7 @@ export async function CatalogResults({
   ]);
 
   return (
-    <div className="grid gap-6 pt-6 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:pt-8">
+    <div className="grid gap-6 pt-6 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pt-8">
       <FilterForm filters={filters} options={options} total={result.total} />
       <section aria-label={t("results")}>
         <h2 className="sr-only">{t("results")}</h2>
@@ -82,7 +82,7 @@ export async function CatalogResults({
 
 export function CatalogResultsSkeleton() {
   return (
-    <div className="grid gap-6 pt-6 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:pt-8">
+    <div className="grid gap-6 pt-6 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pt-8">
       <div className="grid content-start gap-4">
         <Skeleton className="h-11" />
         {Array.from({ length: 9 }, (_, index) => (

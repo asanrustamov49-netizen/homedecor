@@ -176,3 +176,45 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect.poll(motion).toBe(isAnimated ? "page language" : "");
   });
 }
+
+test("the next page of the catalog glides back to the first row", async ({
+  page,
+}) => {
+  await page.goto("/ru/catalog");
+  const next = page.getByRole("link", { name: "Вперёд" });
+  await next.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const positions = new Set<number>();
+    addEventListener("scroll", () => {
+      positions.add(Math.round(scrollY));
+      document.body.dataset.steps = String(positions.size);
+    });
+  });
+  await next.click();
+  await expect(page.getByText("2 из 3")).toBeAttached();
+  await expect(
+    page.getByRole("status").filter({ hasText: "33 товара" }),
+  ).toBeInViewport();
+  const steps = await page.locator("body").getAttribute("data-steps");
+  expect(Number(steps)).toBeGreaterThan(5);
+});
+
+test("the header and filters keep their places in both languages", async ({
+  page,
+}) => {
+  const places = async (path: string) => {
+    await page.goto(path);
+    await expect(page.locator("main article").first()).toBeVisible();
+    return page
+      .locator("header form, header a:visible, main form label:visible")
+      .evaluateAll((elements) =>
+        elements
+          .filter((element) => !element.matches(".sr-only"))
+          .map((element) => {
+            const { x, y, width } = element.getBoundingClientRect();
+            return [x, y, width].map(Math.round).join(" ");
+          }),
+      );
+  };
+  expect(await places("/ky/catalog")).toEqual(await places("/ru/catalog"));
+});

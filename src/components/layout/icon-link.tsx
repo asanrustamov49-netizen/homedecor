@@ -28,7 +28,7 @@ export function IconLink({
       href={href}
       withChildren={withChildren}
       className={cn(
-        "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-xs transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:flex-none lg:px-3 lg:text-sm lg:hover:bg-white/15 lg:hover:text-white lg:aria-[current=page]:bg-white/15 lg:aria-[current=page]:text-white",
+        "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-xs transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:w-22 lg:flex-none xl:w-26 lg:text-sm lg:hover:bg-white/15 lg:hover:text-white lg:aria-[current=page]:bg-white/15 lg:aria-[current=page]:text-white",
         className,
       )}
     >

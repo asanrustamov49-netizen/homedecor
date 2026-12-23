@@ -120,7 +120,7 @@ export default async function HomePage() {
                     src={category.imageUrl}
                     alt=""
                     sizes="(min-width: 1024px) 190px, 30vw"
-                    className="transition-transform duration-500 group-hover:scale-105"
+                    className="group-hover:scale-105"
                   />
                 </div>
                 <h3 className="mt-2 text-sm underline-offset-4 group-hover:underline lg:text-base">

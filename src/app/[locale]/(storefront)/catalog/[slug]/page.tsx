@@ -44,7 +44,7 @@ async function CategoryContent({ params, searchParams }: CategoryPageProps) {
     <>
       <Breadcrumbs items={[{ href: "/catalog", label: t("catalog") }]} />
       <h1 className="text-3xl lg:text-5xl">{category.name[locale]}</h1>
-      <p className="mt-3 max-w-xl text-muted-foreground">
+      <p className="mt-3 max-w-3xl text-muted-foreground">
         {category.description[locale]}
       </p>
       <CategoryNav current={slug} />

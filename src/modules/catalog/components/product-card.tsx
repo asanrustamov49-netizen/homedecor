@@ -24,7 +24,7 @@ export function ProductCard({ product, preload }: ProductCardProps) {
           alt=""
           sizes="(min-width: 1024px) 25vw, 50vw"
           preload={preload}
-          className="transition-transform duration-500 group-hover:scale-105"
+          className="group-hover:scale-105"
         />
       </div>
       <div className="grid gap-1">

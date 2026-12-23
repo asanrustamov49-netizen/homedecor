@@ -1,6 +1,7 @@
 // Motion answers an action of the visitor: a new page, another language, an
 // opened menu, a changed counter. It is short and never delays the first paint.
 $ease: cubic-bezier(0.2, 0, 0, 1);
+$float: cubic-bezier(0.5, 0, 0.1, 1);
 
 // Another language is a full page load, the browser animates it by itself.
 @view-transition {
@@ -22,8 +23,9 @@ $ease: cubic-bezier(0.2, 0, 0, 1);
     rise 280ms $ease 60ms both;
 }
 
-// The header stays in place above the moving page, and the filled half of the
-// language switch slides to the other language above the header.
+// The header stays in place above the moving page. Inside it the filled shapes
+// float to the new language and the new section: each shape is a layer of its
+// own between the header and the words, so the words are never covered.
 .site-header {
   view-transition-name: site-header;
 }
@@ -32,14 +34,70 @@ $ease: cubic-bezier(0.2, 0, 0, 1);
   view-transition-name: language-current;
 }
 
+.language-labels {
+  view-transition-name: language-labels;
+}
+
+.nav-current {
+  display: none;
+
+  [aria-current="page"] > & {
+    display: block;
+    view-transition-name: nav-current;
+  }
+}
+
+.nav-links {
+  view-transition-name: nav-links;
+}
+
 ::view-transition-group(site-header) {
   z-index: 10;
 }
 
-::view-transition-group(language-current) {
+::view-transition-group(language-current),
+::view-transition-group(nav-current) {
   z-index: 11;
-  animation-duration: 280ms;
-  animation-timing-function: $ease;
+  animation-duration: 420ms;
+  animation-timing-function: $float;
+}
+
+::view-transition-group(language-labels),
+::view-transition-group(nav-links) {
+  z-index: 12;
+}
+
+// The words change their colour while the shape is on its way.
+::view-transition-old(language-labels),
+::view-transition-new(language-labels),
+::view-transition-old(nav-links),
+::view-transition-new(nav-links) {
+  animation-duration: 420ms;
+}
+
+// Loaded photos appear softly instead of popping in.
+.photo {
+  transition:
+    opacity 400ms ease-out,
+    scale 500ms ease-out;
+}
+
+// As wide as the longer of the two languages, so nothing moves on a change.
+.same-width {
+  display: grid;
+  justify-items: center;
+
+  &::after {
+    content: attr(data-other);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+
+    // The icon in front of the label.
+    @media (min-width: 1280px) {
+      padding-left: 28px;
+    }
+  }
 }
 
 .menu-overlay {

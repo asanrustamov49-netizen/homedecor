@@ -16,6 +16,8 @@ type PhotoProps = {
 export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
   const [loadedSrc, setLoadedSrc] = useState<string>();
+  const [awaitedSrc, setAwaitedSrc] = useState<string>();
+  const isAwaited = awaitedSrc === src && loadedSrc !== src;
 
   if (!src || failedSrc === src) {
     return (
@@ -41,6 +43,12 @@ export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
         <span aria-hidden className="skeleton absolute! inset-0" />
       )}
       <Image
+        // A photo that is already here when the page starts is never hidden.
+        ref={(image) => {
+          if (image && !image.complete && !preload) {
+            setAwaitedSrc(src);
+          }
+        }}
         src={src}
         alt={alt}
         fill
@@ -49,7 +57,11 @@ export function Photo({ src, alt, sizes, preload, className }: PhotoProps) {
         fetchPriority={preload ? "high" : undefined}
         onLoad={() => setLoadedSrc(src)}
         onError={() => setFailedSrc(src)}
-        className={cn("object-cover", className)}
+        className={cn(
+          "photo object-cover",
+          isAwaited && "opacity-0",
+          className,
+        )}
       />
     </>
   );

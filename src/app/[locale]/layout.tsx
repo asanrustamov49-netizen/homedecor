@@ -47,6 +47,8 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      // Smooth for links inside a page, still instant between pages.
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geologica.variable}`}
     >
       <body>

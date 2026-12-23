@@ -21,6 +21,11 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     getLocale(),
     listCategories(),
   ]);
+  const otherLocale = locale === "ru" ? "ky" : "ru";
+  const otherNavigation = await getTranslations({
+    locale: otherLocale,
+    namespace: "Navigation",
+  });
   const topCategories = categories.filter(({ parentId }) => parentId === null);
   const categoryLinks = topCategories.map((category) => ({
     href: `/catalog/${category.slug}`,
@@ -36,9 +41,15 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     <>
       <Header
         navigation={[
-          { href: "/catalog", label: t("allProducts"), icon: LayoutGrid },
+          {
+            href: "/catalog",
+            label: t("allProducts"),
+            otherLabel: otherNavigation("allProducts"),
+            icon: LayoutGrid,
+          },
           ...categoryLinks.map((link, index) => ({
             ...link,
+            otherLabel: topCategories[index].name[otherLocale],
             icon: CATEGORY_ICONS[topCategories[index].slug],
           })),
         ]}

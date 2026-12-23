@@ -16,6 +16,8 @@ export type NavigationIcon = ComponentType<{
 export type NavigationItem = {
   href: string;
   label: string;
+  /** The same label in the other language, reserves room for it. */
+  otherLabel?: string;
   icon?: NavigationIcon;
 };
 
@@ -51,7 +53,7 @@ export async function Header({
             {search}
           </div>
           <div className="ml-auto lg:ml-0">
-            <Suspense fallback={<div className="h-11 w-24 xl:w-52" />}>
+            <Suspense fallback={<div className="h-11 w-26 xl:w-54" />}>
               <LanguageSwitcher onGreen />
             </Suspense>
           </div>
@@ -109,21 +111,29 @@ export async function Header({
         aria-label={t("navigation")}
         className="page-container hidden lg:block"
       >
-        <ul className="-mx-3 flex gap-1 py-1.5 font-medium xl:justify-between">
-          {navigation.map(({ href, label, icon: Icon }) => (
+        <ul className="nav-links -mx-3 flex justify-between py-1.5 font-medium">
+          {navigation.map(({ href, label, otherLabel, icon: Icon }) => (
             <li key={href}>
               <NavLink
                 href={href}
-                className="flex min-h-10 items-center gap-2 rounded-full px-3 whitespace-nowrap transition-colors hover:bg-accent hover:text-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground xl:px-4"
+                className="relative isolate flex min-h-10 items-center justify-center gap-2 rounded-full px-3 whitespace-nowrap transition-colors hover:bg-accent hover:text-primary aria-[current=page]:text-primary-foreground xl:px-4"
               >
-                {Icon && (
-                  <Icon
-                    aria-hidden
-                    className="hidden size-5 xl:block"
-                    strokeWidth={1.75}
-                  />
-                )}
-                {label}
+                <span
+                  aria-hidden
+                  className="nav-current absolute inset-0 -z-10 rounded-full bg-primary"
+                />
+                <span className="same-width" data-other={otherLabel}>
+                  <span className="flex items-center gap-2">
+                    {Icon && (
+                      <Icon
+                        aria-hidden
+                        className="hidden size-5 xl:block"
+                        strokeWidth={1.75}
+                      />
+                    )}
+                    {label}
+                  </span>
+                </span>
               </NavLink>
             </li>
           ))}

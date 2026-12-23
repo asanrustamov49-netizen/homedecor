@@ -22,36 +22,47 @@ export function LanguageSwitcher({ onGreen = false }: { onGreen?: boolean }) {
     <nav
       aria-label={t("language")}
       className={cn(
-        "flex rounded-full p-1 text-sm font-medium",
+        "rounded-full p-1 text-sm font-medium",
         onGreen ? "bg-footer/60" : "bg-accent",
       )}
     >
-      {routing.locales.map((locale) => (
-        // A full page load: <html lang> and all texts change together.
-        <a
-          key={locale}
-          href={`/${locale}${pathname === "/" ? "" : pathname}${query ? `?${query}` : ""}`}
-          hrefLang={locale}
-          lang={locale}
-          aria-current={locale === current ? "true" : undefined}
-          className={cn(
-            // The hit area is as tall as the whole switch.
-            "relative grid h-9 min-w-11 place-items-center rounded-full px-2.5 transition-colors after:absolute after:inset-x-0 after:-inset-y-1 xl:px-4",
-            locale === current
-              ? onGreen
-                ? "language-current bg-white text-primary"
-                : "language-current bg-primary text-primary-foreground"
-              : onGreen
-                ? "text-white hover:bg-white/15"
-                : "hover:bg-background",
-          )}
-        >
-          <span aria-hidden className="xl:hidden">
-            {NAMES[locale].short}
-          </span>
-          <span className="sr-only xl:not-sr-only">{NAMES[locale].full}</span>
-        </a>
-      ))}
+      <div className="language-labels flex">
+        {routing.locales.map((locale) => (
+          // A full page load: <html lang> and all texts change together.
+          <a
+            key={locale}
+            href={`/${locale}${pathname === "/" ? "" : pathname}${query ? `?${query}` : ""}`}
+            hrefLang={locale}
+            lang={locale}
+            aria-current={locale === current ? "true" : undefined}
+            className={cn(
+              // The hit area is as tall as the whole switch.
+              "relative isolate grid h-9 w-12 place-items-center rounded-full transition-colors after:absolute after:inset-x-0 after:-inset-y-1 xl:w-26",
+              locale === current
+                ? onGreen
+                  ? "text-primary"
+                  : "text-primary-foreground"
+                : onGreen
+                  ? "text-white hover:bg-white/15"
+                  : "hover:bg-background",
+            )}
+          >
+            {locale === current && (
+              <span
+                aria-hidden
+                className={cn(
+                  "language-current absolute inset-0 -z-10 rounded-full",
+                  onGreen ? "bg-white" : "bg-primary",
+                )}
+              />
+            )}
+            <span aria-hidden className="xl:hidden">
+              {NAMES[locale].short}
+            </span>
+            <span className="sr-only xl:not-sr-only">{NAMES[locale].full}</span>
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }

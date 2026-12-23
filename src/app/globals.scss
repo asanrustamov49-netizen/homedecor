@@ -2,6 +2,10 @@
   html {
     // Focused elements stay below the sticky header.
     scroll-padding-block: 132px 80px;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

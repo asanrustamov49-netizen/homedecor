@@ -54,7 +54,7 @@ function FilterChip({
   children,
 }: FilterChipProps) {
   return (
-    <label className="relative flex min-h-11 items-center gap-2 rounded-full border border-input px-3.5 text-sm transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:min-h-9 lg:px-3">
+    <label className="relative flex min-h-11 items-center gap-2 rounded-full border border-input px-3.5 text-sm transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring lg:min-h-9 lg:gap-1.5 lg:px-2.5 lg:text-[13px]">
       <input
         type="checkbox"
         name={name}
@@ -65,7 +65,7 @@ function FilterChip({
       {swatch && (
         <span
           aria-hidden
-          className="size-4 rounded-full border border-input"
+          className="size-4 shrink-0 rounded-full border border-input lg:size-3.5"
           style={{ backgroundColor: swatch }}
         />
       )}
@@ -140,14 +140,14 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
     >
       {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
-      <div className="grid grid-cols-[auto_1fr] gap-3 lg:grid-cols-1">
+      <div className="grid grid-cols-[9rem_1fr] gap-3 lg:grid-cols-1">
         <Button
           type="button"
           variant="outline"
           aria-expanded={isOpen}
           aria-controls="catalog-filters"
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden"
+          className="px-3 lg:hidden"
         >
           <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.5} />
           {t("filters", { count: activeCount })}
@@ -208,7 +208,7 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
 
         <fieldset>
           <legend className="mb-3 text-sm font-medium">{t("material")}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {options.materials.map((material) => (
               <FilterChip
                 key={material}
@@ -224,7 +224,7 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
 
         <fieldset>
           <legend className="mb-3 text-sm font-medium">{t("color")}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {options.colors.map((color) => (
               <FilterChip
                 key={color}
