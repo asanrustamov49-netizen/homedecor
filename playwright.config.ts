@@ -14,8 +14,9 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL,
-    // Local runs use the installed Chrome, CI downloads Chromium.
-    channel: process.env.CI ? undefined : "chrome",
+    // Local runs use the installed Chrome, CI downloads Chromium. Without the
+    // channel CI would take the cut-down headless shell instead of the browser.
+    channel: process.env.CI ? "chromium" : "chrome",
     trace: "retain-on-failure",
   },
   webServer: {
