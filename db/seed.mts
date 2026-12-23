@@ -87,11 +87,7 @@ try {
     await client.query(
       `INSERT INTO product_images (product_id, image_url, sort_order)
        VALUES ($1, $2, 0), ($1, $3, 1)`,
-      [
-        productId,
-        photoUrl(product.photo),
-        photoUrl(product.photo, DETAIL_CROP),
-      ],
+      [productId, photoUrl(product.photo), photoUrl(product.photo, DETAIL_CROP)],
     );
   }
 
