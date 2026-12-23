@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n/localized";
 
-export const INFO_PAGES = ["about", "delivery", "contacts", "privacy"] as const;
+export const INFO_PAGES = ["about", "delivery", "privacy"] as const;
 export type InfoPageName = (typeof INFO_PAGES)[number];
 
 type InfoContent = {
@@ -11,7 +11,7 @@ type InfoContent = {
 
 /**
  * Preliminary texts, see decision Р12 in plan.md. They describe only what the
- * site really does. The owner adds contacts and legal details before launch.
+ * site really does. The shop is a study project, so it has no contacts.
  */
 export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
   about: {
@@ -25,6 +25,19 @@ export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
           paragraphs: [
             "Магазин создан как портфолио. Товары, цены и остатки вымышлены, поэтому заказы не доставляются и не оплачиваются.",
             "Всё остальное работает по-настоящему: каталог, поиск, корзина, оформление заказа, личный кабинет и управление магазином.",
+          ],
+        },
+        {
+          title: "Как посмотреть всё за две минуты",
+          paragraphs: [
+            "На странице входа есть демо-вход без пароля. Как покупатель вы соберёте корзину и оформите заказ, как администратор примете его и измените товары.",
+          ],
+        },
+        {
+          title: "Как устроен сайт",
+          paragraphs: [
+            "Next.js, React, TypeScript и PostgreSQL. Цены, остатки и права проверяет сервер, заказ создаётся одной транзакцией, а повторная отправка не создаёт второй заказ.",
+            "Тесты проверяют бизнес-правила, базу данных и покупку в настоящем браузере при каждом изменении кода.",
           ],
         },
         {
@@ -45,6 +58,19 @@ export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
           paragraphs: [
             "Дүкөн портфолио үчүн түзүлгөн. Товарлар, баалар жана калдыктар ойдон чыгарылган, ошондуктан буйрутмалар жеткирилбейт жана төлөнбөйт.",
             "Калганынын баары чындап иштейт: каталог, издөө, себет, буйрутма берүү, жеке кабинет жана дүкөндү башкаруу.",
+          ],
+        },
+        {
+          title: "Баарын эки мүнөттө кантип көрүүгө болот",
+          paragraphs: [
+            "Кирүү барагында сырсөзсүз демо-кирүү бар. Кардар катары себет толтуруп, буйрутма бересиз, администратор катары аны кабыл алып, товарларды өзгөртөсүз.",
+          ],
+        },
+        {
+          title: "Сайт кантип түзүлгөн",
+          paragraphs: [
+            "Next.js, React, TypeScript жана PostgreSQL. Бааларды, калдыктарды жана укуктарды сервер текшерет, буйрутма бир транзакция менен түзүлөт, кайра жөнөтүү экинчи буйрутманы түзбөйт.",
+            "Тесттер код өзгөргөн сайын бизнес-эрежелерди, маалымат базасын жана чыныгы браузерде сатып алууну текшерет.",
           ],
         },
         {
@@ -93,34 +119,6 @@ export const INFO_CONTENT: Record<InfoPageName, Record<Locale, InfoContent>> = {
           paragraphs: [
             "Буйрутма берилгенден кийин товар сиз үчүн сакталат, ал эми буйрутма жеке кабинетте көрүнөт. Анын абалы жана тарыхы да ошол жерде.",
             "Буйрутма жокко чыгарылса, товарлар кайра сатыкка коюлат.",
-          ],
-        },
-      ],
-    },
-  },
-  contacts: {
-    ru: {
-      title: "Контакты",
-      intro:
-        "HomeDecor работает онлайн: заказ можно оформить и отследить на сайте.",
-      sections: [
-        {
-          title: "Вопросы по заказу",
-          paragraphs: [
-            "Состав, адрес и статус заказа показаны в личном кабинете, в разделе «Заказы».",
-          ],
-        },
-      ],
-    },
-    ky: {
-      title: "Байланыш",
-      intro:
-        "HomeDecor онлайн иштейт: буйрутманы сайттан берип, абалын көзөмөлдөсө болот.",
-      sections: [
-        {
-          title: "Буйрутма боюнча суроолор",
-          paragraphs: [
-            "Буйрутманын курамы, дареги жана абалы жеке кабинеттин «Буйрутмалар» бөлүмүндө көрсөтүлгөн.",
           ],
         },
       ],

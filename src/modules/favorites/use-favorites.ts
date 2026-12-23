@@ -35,7 +35,8 @@ export function useFavorites() {
   const guestIds = useGuestFavorites((state) => state.productIds);
   const customerFavorites = useCustomerFavorites();
   const guestFavorites = useQuery({
-    queryKey: ["favorites", "guest", guestIds],
+    // The viewer is a part of the key for the same reason as in useCart.
+    queryKey: ["favorites", viewer, guestIds],
     queryFn: async (): Promise<Favorites> =>
       guestIds.length === 0
         ? { productIds: [], items: [] }

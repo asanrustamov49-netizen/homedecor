@@ -84,7 +84,9 @@ export default async function AdminOrdersPage({
         )}
       </form>
       {orders.items.length === 0 ? (
-        <p className="text-muted-foreground">{t("nothingFound")}</p>
+        <p className="text-muted-foreground">
+          {allCount === 0 ? t("noOrders") : t("nothingFound")}
+        </p>
       ) : (
         <AdminTable
           headers={[

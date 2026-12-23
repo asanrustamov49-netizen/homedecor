@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "db:migrate": "node --env-file-if-exists=.env.local db/migrate.mts",
     "db:seed": "node --env-file-if-exists=.env.local db/seed.mts",
+    "db:seed:orders": "node --env-file-if-exists=.env.local db/seed-orders.mts",
     "admin:grant": "node --env-file-if-exists=.env.local db/admin-grant.mts"
   },
   "dependencies": {

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { siteConfig } from "@/config/site";
 import { getAlternates } from "@/lib/i18n/alternates";
 import { ProductGrid } from "@/modules/catalog/components/product-grid";
 import { listRelatedProducts } from "@/modules/catalog/products";
@@ -30,7 +31,12 @@ export async function generateMetadata({
         title: product.name[locale],
         description: product.description[locale],
         alternates: getAlternates(locale, `/product/${slug}`),
-        openGraph: { images: product.images.slice(0, 1).map(({ url }) => url) },
+        // This object replaces the one of the layout, so it repeats its fields.
+        openGraph: {
+          siteName: siteConfig.name,
+          type: "website",
+          images: product.images.slice(0, 1).map(({ url }) => url),
+        },
       }
     : {};
 }
@@ -82,6 +88,7 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
             label: product.category.name[locale],
           },
         ]}
+        current={{ href: `/product/${slug}`, label: product.name[locale] }}
       />
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-y-12 xl:gap-x-16">
         <Gallery

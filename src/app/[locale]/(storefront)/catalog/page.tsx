@@ -28,7 +28,7 @@ export default async function CatalogPage({
 
   return (
     <div className="page-container py-6 lg:py-8">
-      <Breadcrumbs items={[]} />
+      <Breadcrumbs current={{ href: "/catalog", label: t("title") }} />
       <h1 className="text-3xl lg:text-5xl">{t("title")}</h1>
       <p className="mt-3 hidden max-w-3xl text-muted-foreground sm:block">
         {t("description")}

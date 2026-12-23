@@ -6,6 +6,8 @@ for (const path of [
   "/ky/catalog",
   "/ru/product/cushion-kyrchyn",
   "/ru/cart",
+  "/ky/favorites",
+  "/ru/about",
   "/ru/login",
   "/ky/register",
   "/ru/delivery",
@@ -19,6 +21,8 @@ for (const path of [
         problems.push(message.text());
       }
     });
+    // React reports a page that differs from the HTML of the server this way.
+    page.on("pageerror", (error) => problems.push(error.message));
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectAccessible(page);
@@ -68,6 +72,21 @@ test("search engines get translations and no private pages", async ({
   expect(sitemap).not.toMatch(/admin|account|checkout/);
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /ky/admin");
+});
+
+test("missing pages are closed to search engines", async ({ request }) => {
+  // The frame of these pages is sent before the product is looked up, so the
+  // status is already 200 and only the tag forbids indexing.
+  for (const path of ["/ru/product/none", "/ky/catalog/none", "/ru/unknown"]) {
+    expect(await (await request.get(path)).text(), path).toContain(
+      '<meta name="robots" content="noindex"',
+    );
+  }
+  const product = await request.get("/ky/product/cushion-kyrchyn");
+  expect(product.status()).toBe(200);
+  // Translations are named once, in the page itself.
+  expect(product.headers()["link"] ?? "").not.toContain("hreflang");
+  expect(await product.text()).toContain('"@type":"BreadcrumbList"');
 });
 
 test("security headers are sent", async ({ request }) => {

@@ -35,7 +35,9 @@ export function useCart() {
     enabled: viewer === "customer",
   });
   const guestCart = useQuery({
-    queryKey: ["cart", "guest", guestItems],
+    // Without the viewer in the key an empty cart, known at once, would appear
+    // while React still compares the page with the HTML of the server.
+    queryKey: ["cart", viewer, guestItems],
     queryFn: () => previewCart(guestItems),
     enabled: viewer === "guest",
     placeholderData: keepPreviousData,

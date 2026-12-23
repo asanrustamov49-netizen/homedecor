@@ -123,6 +123,10 @@ test("an administrator adds a product and delivers an order", async ({
   await expect(page).toHaveURL(/\/admin\/products\/\d+$/);
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(page.getByText("Изменения сохранены")).toBeVisible();
+  // Saving clears the cache, and no page may depend on a full one.
+  for (const path of ["", "/catalog/sofas", "/product/sofa-arashan"]) {
+    expect((await page.request.get(`/ru${path}`)).status(), path).toBe(200);
+  }
 
   // The shop shows the product at once, and it can be ordered.
   await page.getByRole("link", { name: "Открыть на сайте" }).click();

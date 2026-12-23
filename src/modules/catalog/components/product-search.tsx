@@ -15,7 +15,9 @@ import {
 import { Input } from "@/components/ui/field";
 import type { CategoryLink } from "./search-suggestions";
 
-// The code of the window arrives after the page, so it does not slow it down.
+// The code of the window arrives when it is about to be needed or when the page
+// has long been ready, so it does not compete with the photos.
+const PRELOAD_DELAY_MS = 3000;
 const loadWindow = () => import("./search-window");
 const SearchWindow = dynamic(loadWindow);
 
@@ -56,12 +58,13 @@ export function ProductSearch({ categories }: { categories: CategoryLink[] }) {
   }, []);
 
   useEffect(() => {
-    void loadWindow();
+    const preload = setTimeout(loadWindow, PRELOAD_DELAY_MS);
     // Somebody was faster than the page and is already typing.
     const field = fieldRef.current;
     const isTyping = field === document.activeElement && field?.value;
     const timer = isTyping ? setTimeout(open) : undefined;
     return () => {
+      clearTimeout(preload);
       clearTimeout(timer);
       // Next.js keeps a left page hidden, so it would reopen with the window.
       setIsOpen(false);
@@ -74,6 +77,8 @@ export function ProductSearch({ categories }: { categories: CategoryLink[] }) {
         ref={formRef}
         action={`/${locale}/search`}
         role="search"
+        onPointerEnter={loadWindow}
+        onFocus={loadWindow}
         onSubmit={(event) => {
           event.preventDefault();
           open();

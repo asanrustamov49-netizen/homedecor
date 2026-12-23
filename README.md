@@ -1,120 +1,61 @@
 <div align="center">
 
-<img src="public/icons/logo.svg" alt="HomeDecor logo" width="320">
+<img src="public/icons/logo.svg" alt="HomeDecor" width="280">
 
-# HomeDecor
+A furniture shop in Russian and Kyrgyz: catalog, cart, orders, customer account and an admin area.
 
-### Thoughtful spaces. Better living.
+Next.js 16 · React 19 · TypeScript · PostgreSQL
 
-A modern furniture and interior e-commerce experience built around considered design, intuitive product discovery, and reliable full-stack engineering.
-
-**Next.js · TypeScript · PostgreSQL · Neon**
-
-<br />
-
-[Overview](#overview) · [Product](#product-experience) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap)
+[![CI](https://github.com/asanrustamov49-netizen/homedecor/actions/workflows/ci.yml/badge.svg)](https://github.com/asanrustamov49-netizen/homedecor/actions/workflows/ci.yml)
 
 </div>
 
----
+![Home page](docs/screenshots/home.webp)
 
-> **Project status:** In development  
-> HomeDecor is a portfolio project. The product and technical direction are documented here, while individual features are marked according to their actual implementation status. Planned functionality should not be interpreted as shipped functionality.
+|                                            |                                           |
+| ------------------------------------------ | ----------------------------------------- |
+| ![Product](docs/screenshots/product.webp)  | ![Search](docs/screenshots/search.webp)   |
+| ![Admin area](docs/screenshots/admin.webp) | ![Account](docs/screenshots/account.webp) |
 
-## Overview
+This is a portfolio project: the goods are invented, everything else works.
 
-HomeDecor is envisioned as a curated online store for furniture and interior objects. The experience combines the visual language of an interior-design publication with the practical workflows expected from a modern e-commerce product.
+## Try it in two minutes
 
-The project is being developed with two goals in mind:
+Open the sign-in page. With `DEMO_LOGIN=true` it has two buttons that need no password:
 
-- **Product quality:** create a calm, distinctive shopping experience that makes it easy to discover, evaluate, and purchase furniture.
-- **Engineering quality:** build a maintainable full-stack application with clear domain boundaries, secure server-side business logic, and a relational data model.
+- **Customer:** find a product, add it to the cart, place an order and follow its status.
+- **Administrator:** confirm that order, change a price or stock, add a product with photos.
 
-This is intentionally designed as a **modular monolith**. The goal is to keep the application straightforward to develop and deploy while preserving clear separation between product domains.
+## What it does
 
-## Product experience
+- **Catalog:** filters by price, colour, material and stock, sorting, pages, search with suggestions.
+- **Product:** colours with their own price, stock and photos.
+- **Cart and favorites:** work without an account and move into it after signing in.
+- **Checkout and orders:** delivery cost, status history, cancellation that returns the stock.
+- **Account:** own sessions, password reset by email, saved phone and address.
+- **Admin area:** products, photos, categories, orders and a summary of sales.
+- **Two languages:** pages, addresses, errors, letters and old orders.
 
-The planned customer journey covers product discovery through order management.
+## Decisions worth a look
 
-| Area             | Planned experience                                         | Status  |
-| ---------------- | ---------------------------------------------------------- | ------- |
-| Storefront       | Editorial homepage, collections, category navigation       | Planned |
-| Catalog          | Search, filters, sorting, pagination                       | Planned |
-| Product details  | Image gallery, specifications, availability, related items | Planned |
-| Favorites        | Save products for later                                    | Planned |
-| Cart             | Manage items and quantities                                | Planned |
-| Checkout         | Customer details, delivery and order confirmation          | Planned |
-| Customer account | Profile and order history                                  | Planned |
-| Administration   | Manage products, categories and orders                     | Planned |
+- **An order is one transaction.** The server reads prices and stock again, locks the rows and saves copies of names and prices. Two buyers cannot take the last item, and a repeated request does not create a second order. See [`create-order.ts`](src/modules/orders/create-order.ts).
+- **SQL without an ORM.** Versioned migrations, parameterized queries, constraints in the database. See [`db/migrations`](db/migrations).
+- **Own sessions.** Random tokens stored as hashes, scrypt passwords, limited sign-in attempts, a check of the request origin. See [`src/lib/auth`](src/lib/auth).
+- **Static first.** The frame of a page is ready in advance and texts are cached, while prices, stock and the account come from the server on every request.
+- **Tested the way it is used.** Unit tests for rules, integration tests on a real PostgreSQL with parallel orders, and Playwright for purchases, the admin area and accessibility.
 
-### Design direction
+## Structure
 
-The visual direction is bright and modern: white pages, a saturated green for actions, and photos in the arch of the logo on large flat colours.
+A modular monolith. Pages and route handlers call modules, modules own their SQL.
 
-The interface should feel like a considered interior brand rather than a generic marketplace template:
-
-- warm, restrained neutral surfaces;
-- strong typographic hierarchy;
-- large, carefully selected interior photography;
-- generous spacing and clear page composition;
-- subtle interaction feedback instead of decorative motion;
-- consistent behavior across desktop, tablet, and mobile.
-
-The initial visual tokens are documented in [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md). They are a starting point and may evolve after visual exploration and usability checks.
-
-## Technology
-
-| Layer           | Choice                       | Responsibility                                 |
-| --------------- | ---------------------------- | ---------------------------------------------- |
-| Application     | Next.js App Router           | Routing, rendering and server endpoints        |
-| UI              | React + TypeScript           | Components and application interfaces          |
-| Styling         | SCSS Modules + Tailwind CSS  | Local styling and utility composition          |
-| UI primitives   | shadcn/ui                    | Accessible, composable interface primitives    |
-| Server state    | TanStack Query               | Client-side server-state synchronization       |
-| HTTP            | Axios                        | Client requests where an HTTP client is needed |
-| Database        | Neon PostgreSQL              | Relational application data                    |
-| Database access | `pg` with a connection pool  | Server-side SQL access                         |
-| Tests           | Vitest, Playwright (planned) | Business rules, API and user flows             |
-| Deployment      | Vercel                       | Application hosting                            |
-| Version control | Git + GitHub                 | Source control and collaboration               |
-
-**Database approach:** the first version uses SQL directly rather than Prisma. Queries are kept in a server-only data-access layer and use parameters rather than string interpolation.
-
-## Architecture
-
-HomeDecor follows a modular-monolith approach. The application is deployed as one Next.js project, while business domains remain separated in the codebase.
-
-```mermaid
-flowchart TD
-    U[Browser] --> N[Next.js App Router]
-
-    N --> SC[Server Components]
-    N --> CC[Client Components]
-    N --> RH[Route Handlers]
-
-    RH --> M[Domain Modules / Services]
-    SC --> M
-    CC -->|HTTP requests when needed| RH
-
-    M --> DAL[Data Access Layer]
-    DAL --> DB[(Neon PostgreSQL)]
+```text
+src/app         routes, layouts, HTTP endpoints
+src/modules     catalog, product, cart, favorites, orders, auth, admin
+src/components  shared interface parts
+src/lib         database, sessions, HTTP, email, storage, languages
+db              migrations and demo data
+tests           integration and browser tests
 ```
-
-### Architectural principles
-
-- Prefer Server Components for server-rendered and data-driven pages.
-- Use Client Components only where browser interaction or client state is required.
-- Keep database access on the server.
-- Separate presentation, business rules, and data access.
-- Validate untrusted input on the server.
-- Recalculate prices, stock availability, and order totals using trusted server-side data.
-- Use database transactions for operations that must succeed or fail together.
-- Keep schema changes in versioned SQL migrations.
-- Avoid introducing infrastructure or abstractions before the product needs them.
-
-### Project structure
-
-The single source for the target structure, module ownership, data flow and caching rules is section 7 of [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md). SQL migrations live in `db/migrations/`. The actual repository structure takes precedence.
 
 ## Getting started
 
@@ -128,8 +69,8 @@ The single source for the target structure, module ownership, data flow and cach
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd HomeDecor
+git clone https://github.com/asanrustamov49-netizen/homedecor.git
+cd homedecor
 ```
 
 ### 2. Install dependencies
@@ -152,24 +93,27 @@ On Windows PowerShell, you can use:
 Copy-Item .env.example .env.local
 ```
 
-Fill in the values required by the features currently implemented.
+`DATABASE_URL` and `DATABASE_URL_UNPOOLED` are enough to start.
 
-| Variable                           | Purpose                                                          | Required                         |
-| ---------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
-| `DATABASE_URL`                     | Neon PostgreSQL connection string (pooled)                       | For database-backed features     |
-| `DATABASE_URL_UNPOOLED`            | Direct connection string of the same database                    | For migrations                   |
-| `TEST_DATABASE_URL`                | Separate database whose data tests may delete                    | For integration tests            |
-| `RESEND_API_KEY`, `EMAIL_FROM`     | Resend key and verified sender for password reset letters        | Password reset in production     |
-| `BLOB_READ_WRITE_TOKEN`            | Vercel Blob token for product photos                             | Photo upload in production       |
-| `DEMO_LOGIN`                       | `true` lets anyone sign in as a demo customer or administrator   | Shops with demo data only        |
-| `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk                         | Local production builds only     |
-| `NEXT_PUBLIC_APP_URL`              | Public address of the site: links in letters, canonical, sitemap | Production, set before the build |
+| Variable                           | Purpose                                                          | Required                                                         |
+| ---------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `DATABASE_URL`                     | Neon PostgreSQL connection string (pooled)                       | For database-backed features                                     |
+| `DATABASE_URL_UNPOOLED`            | Direct connection string of the same database                    | For migrations                                                   |
+| `TEST_DATABASE_URL`                | Separate database whose data tests may delete                    | For integration tests                                            |
+| `RESEND_API_KEY`, `EMAIL_FROM`     | Resend key and verified sender for password reset letters        | Password reset in production                                     |
+| `BLOB_READ_WRITE_TOKEN`            | Vercel Blob token for product photos                             | Photo upload in production                                       |
+| `DEMO_LOGIN`                       | `true` lets anyone sign in as a demo customer or administrator   | Shops with demo data only                                        |
+| `EMAIL_TRANSPORT`, `IMAGE_STORAGE` | `local` keeps letters and photos on disk                         | Local production builds only                                     |
+| `NEXT_PUBLIC_APP_URL`              | Public address of the site: links in letters, canonical, sitemap | With an own domain. On Vercel the project address is the default |
 
 Do not commit `.env.local` or real credentials. Keep `.env.example` limited to variable names and safe example values.
 
-### 4. Run the development server
+### 4. Prepare the database and run the server
 
 ```bash
+npm run db:migrate
+npm run db:seed
+npm run db:seed:orders # optional: orders of the demo customer
 npm run dev
 ```
 
@@ -196,8 +140,6 @@ The admin area is at `/ru/admin`. The command changes the database from `.env.lo
 
 ## Database workflow
 
-Neon PostgreSQL is the planned primary database.
-
 The project uses SQL migrations rather than relying on schema changes made manually in a production database.
 
 A typical migration workflow:
@@ -208,7 +150,7 @@ A typical migration workflow:
 4. Verify the resulting schema and affected application flows.
 5. Commit the migration with the related code changes.
 
-`npm run db:seed` adds the demo catalog to the development database. It skips existing products and refuses to run in production.
+`npm run db:seed` adds the demo catalog and skips existing products. `npm run db:seed:orders` adds six orders of the demo customer once. Both refuse to run inside a production build environment.
 
 Example naming convention:
 
@@ -223,41 +165,6 @@ db/migrations/
 Each file runs once, in its own transaction, and is recorded in `schema_migrations`. Do not edit a migration after it has been applied: add a new one.
 
 For deployment, use a Neon connection configuration suitable for the target runtime. Serverless connection limits and pooling behavior must be considered. Never expose the database connection string to browser code.
-
-## Engineering standards
-
-### Code quality
-
-- Keep TypeScript types explicit and meaningful.
-- Avoid `any` unless there is a documented reason.
-- Prefer small, focused components and domain functions.
-- Reuse existing patterns before introducing new abstractions.
-- Keep business rules out of presentation components.
-
-### Data integrity
-
-- Use parameterized SQL queries.
-- Validate all external input on the server.
-- Treat client-provided prices and totals as untrusted.
-- Store order item price and product-name snapshots.
-- Use transactions for multi-step order creation.
-- Use exact numeric database types for monetary values rather than floating-point arithmetic.
-
-### Security
-
-- Enforce authorization on the server, not only by hiding UI controls.
-- Never store plaintext passwords.
-- Keep secrets out of source control and client bundles.
-- Do not expose password hashes, internal tokens, or stack traces in API responses.
-- Do not run destructive database operations without explicit approval.
-
-### User experience
-
-- Design for mobile and desktop from the beginning.
-- Provide loading, empty, error, and disabled states.
-- Ensure keyboard accessibility and visible focus states.
-- Respect `prefers-reduced-motion`.
-- Do not invent product ratings, reviews, discounts, stock, or delivery promises.
 
 ## Quality checks
 
@@ -283,39 +190,16 @@ docker run -d --name homedecor-test-db -e POSTGRES_PASSWORD=postgres -e POSTGRES
 
 Its address is `postgresql://postgres:postgres@localhost:5433/homedecor_test`.
 
-For UI changes, also verify:
-
-- responsive layout at relevant viewport widths;
-- keyboard navigation and focus visibility;
-- form validation and error feedback;
-- loading and empty states;
-- no unintended horizontal overflow.
-
-## Roadmap
-
-- [x] **Foundation** — Next.js configuration, styling setup, shared conventions, database connection and initial migrations.
-- [x] **Visual foundation** — design tokens, typography, layout primitives, header and footer.
-- [x] **Storefront** — homepage, category navigation and product cards.
-- [x] **Catalog** — product data, search, filters, sorting and pagination.
-- [x] **Product experience** — product details, gallery and availability.
-- [x] **Customer flows** — authentication, favorites, cart and checkout.
-- [x] **Order management** — customer order history and status lifecycle.
-- [x] **Admin workspace** — product, category and order management.
-- [ ] **Production readiness** — tests, accessibility, SEO, monitoring and deployment hardening.
-
-Checklist items should be updated only when the corresponding work is implemented and verified.
-
 ## Deployment
 
-The planned deployment target is Vercel, with Neon PostgreSQL hosted separately.
+The target is Vercel with PostgreSQL on Neon. `vercel.json` keeps the functions in Frankfurt, next to the database.
 
-At a high level:
-
-1. Push the project to GitHub.
-2. Import the repository into Vercel.
-3. Configure production environment variables in Vercel.
-4. Confirm the production database connection and migration state.
-5. Deploy and verify the critical customer flows.
+1. Migrate and seed the production database from a local machine: `npm run db:migrate`, `npm run db:seed`. The build reads categories and products from it.
+2. Import the repository into Vercel and set the variables: `DATABASE_URL` (pooled) and `DEMO_LOGIN=true` for the demo. Add `BLOB_READ_WRITE_TOKEN` for photo upload, `RESEND_API_KEY` and `EMAIL_FROM` for letters.
+3. Give preview deployments another Neon branch, never the production database.
+4. Deploy, then set `NEXT_PUBLIC_APP_URL` and deploy again if the site has its own domain.
+5. Check `/robots.txt`, `/sitemap.xml` and the canonical link of a product: they must show the public address.
+6. Buy something as the demo customer and confirm the order as the demo administrator.
 
 ### Rollback
 
@@ -323,31 +207,15 @@ In Vercel, open Deployments, choose the previous working deployment and select I
 
 Do not put production secrets in GitHub source files. Preview and production environments should use deliberately configured environment variables and appropriate database environments.
 
-## Project documentation
+## Known limits
 
-| File                                   | Purpose                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------- |
-| [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md) | Product requirements, design direction, domain behavior and acceptance criteria |
-| [`plan.md`](./plan.md)                 | Implementation stages and their status                                          |
-| `AGENTS.md`                            | Engineering rules for AI agents (local file, not in the repository)             |
-| `CLAUDE.md`                            | Claude Code workflow (local file, not in the repository)                        |
-| `README.md`                            | Project overview, setup and development conventions                             |
+- Products, prices, stock and orders are invented. Photos come from Unsplash and show similar things.
+- With `DEMO_LOGIN=true` every visitor can change the shop as an administrator.
+- There is no online payment: an order is paid on delivery.
+- Structured data covers breadcrumbs only. Prices are not offered to Google, because nothing is really sold.
+- The site was not checked with a screen reader yet. Automatic checks (axe, WCAG 2.2 AA) pass.
 
-## Scope and decisions
+## More documents
 
-Implemented with preliminary choices that the owner still has to confirm:
-
-- delivery areas and prices (`src/modules/orders/delivery.ts`);
-- Resend for letters and Vercel Blob for photos;
-- texts of the information pages (`src/modules/info/content.ts`) and the Kyrgyz translation.
-
-Decided: the interface is in Russian and Kyrgyz, prices are in KGS, payment is on delivery, orders require a signed-in customer, product variants (SKU) are part of the first version, and sessions are stored in PostgreSQL.
-
----
-
-<div align="center">
-
-**HomeDecor**  
-Designed with intention. Built with care.
-
-</div>
+- [`ТЗ_HomeDecor.md`](./ТЗ_HomeDecor.md): requirements, architecture, data model and API (in Russian).
+- [`plan.md`](./plan.md): stages of the work and decisions (in Russian).
