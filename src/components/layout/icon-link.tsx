@@ -28,7 +28,7 @@ export function IconLink({
       href={href}
       withChildren={withChildren}
       className={cn(
-        "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-xs transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:flex-none lg:px-2.5 lg:text-sm",
+        "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-xs transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:flex-none lg:px-3 lg:text-sm lg:hover:bg-white/15 lg:hover:text-white lg:aria-[current=page]:bg-white/15 lg:aria-[current=page]:text-white",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function IconLink({
         {count > 0 && (
           <span
             aria-hidden
-            className="absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums"
+            className="absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums lg:bg-saffron lg:text-foreground"
           >
             {count > 99 ? "99+" : count}
           </span>

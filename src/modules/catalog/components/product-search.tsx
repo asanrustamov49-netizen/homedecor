@@ -104,12 +104,12 @@ function SearchBox({
           setIsOpen(true);
         }}
         onFocus={() => setIsOpen(true)}
-        className="h-12 rounded-full pr-14 pl-5"
+        className="h-12 rounded-full border-transparent bg-white pr-14 pl-5"
       />
       <button
         type="submit"
         aria-label={t("submit")}
-        className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-footer"
+        className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-saffron text-foreground transition-colors hover:bg-mint"
       >
         <Search aria-hidden className="size-5" strokeWidth={1.75} />
       </button>
@@ -117,7 +117,7 @@ function SearchBox({
         {isShown && t("found", { count: data.total })}
       </p>
       {isShown && (
-        <div className="absolute inset-x-0 top-full z-40 mt-2 max-h-[60vh] overflow-y-auto rounded-lg border border-border bg-background p-2">
+        <div className="absolute inset-x-0 top-full z-40 mt-2 max-h-[60vh] overflow-y-auto [--ring:var(--primary)] rounded-lg border border-border bg-background p-2">
           <ul onClick={() => setIsOpen(false)}>
             {matchingCategories.map((category) => (
               <li key={category.href}>

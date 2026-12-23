@@ -6,16 +6,26 @@ import { useSearchParams } from "next/navigation";
 import { usePathname } from "@/lib/i18n/navigation";
 import { routing } from "@/lib/i18n/routing";
 
-const SHORT_NAMES = { ru: "Рус", ky: "Кыр" } as const;
+const NAMES = {
+  ru: { short: "Рус", full: "Русский" },
+  ky: { short: "Кыр", full: "Кыргызча" },
+} as const;
 
-export function LanguageSwitcher() {
+/** Both languages side by side: the filled half is the current one. */
+export function LanguageSwitcher({ onGreen = false }: { onGreen?: boolean }) {
   const t = useTranslations("Header");
   const current = useLocale();
   const pathname = usePathname();
   const query = useSearchParams().toString();
 
   return (
-    <nav aria-label={t("language")} className="flex text-sm">
+    <nav
+      aria-label={t("language")}
+      className={cn(
+        "flex rounded-full p-1 text-sm font-medium",
+        onGreen ? "bg-footer/60" : "bg-accent",
+      )}
+    >
       {routing.locales.map((locale) => (
         // A full page load: <html lang> and all texts change together.
         <a
@@ -25,13 +35,21 @@ export function LanguageSwitcher() {
           lang={locale}
           aria-current={locale === current ? "true" : undefined}
           className={cn(
-            "grid min-h-11 min-w-10 place-items-center px-1.5 underline-offset-4 hover:underline",
+            // The hit area is as tall as the whole switch.
+            "relative grid h-9 min-w-11 place-items-center rounded-full px-2.5 transition-colors after:absolute after:inset-x-0 after:-inset-y-1 xl:px-4",
             locale === current
-              ? "font-medium underline"
-              : "text-muted-foreground",
+              ? onGreen
+                ? "bg-white text-primary"
+                : "bg-primary text-primary-foreground"
+              : onGreen
+                ? "text-white hover:bg-white/15"
+                : "hover:bg-background",
           )}
         >
-          {SHORT_NAMES[locale]}
+          <span aria-hidden className="xl:hidden">
+            {NAMES[locale].short}
+          </span>
+          <span className="sr-only xl:not-sr-only">{NAMES[locale].full}</span>
         </a>
       ))}
     </nav>

@@ -23,9 +23,9 @@ export function MobileMenu({ children }: { children: ReactNode }) {
           variant="ghost"
           size="icon"
           aria-label={t("openMenu")}
-          className="lg:hidden"
+          className="hover:bg-white/15 lg:hidden"
         >
-          <Menu aria-hidden className="size-5" strokeWidth={1.5} />
+          <Menu aria-hidden className="size-6" strokeWidth={2} />
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
