@@ -1,0 +1,224 @@
+// Lists, checkboxes and radio buttons drawn in the style of the shop. They stay
+// real form elements, so the keyboard, screen readers and forms work as usual.
+$chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6b45' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+$tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+$ease: cubic-bezier(0.2, 0, 0, 1);
+
+.control {
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+
+  &:hover:not(:disabled, [aria-invalid="true"]) {
+    border-color: var(--primary);
+  }
+
+  // One soft ring instead of a second frame around the field.
+  &:focus-visible {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+    box-shadow: 0 0 0 4px var(--accent);
+  }
+
+  &[aria-invalid="true"]:focus-visible {
+    border-color: var(--destructive);
+    outline-color: var(--destructive);
+  }
+
+  &[type="number"] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+  }
+
+  &[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: $chevron;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// Browsers without this feature open their own list under the same field.
+@supports (appearance: base-select) {
+  .select {
+    appearance: base-select;
+    position: relative;
+    align-items: center;
+    overflow: hidden;
+    padding-right: 36px;
+    background-image: none;
+
+    &::picker(select) {
+      appearance: base-select;
+      box-sizing: border-box;
+      min-width: anchor-size(width);
+      max-height: 320px;
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 12px 32px rgb(7 61 41 / 16%);
+    }
+
+    &::picker-icon {
+      content: "";
+      position: absolute;
+      right: 12px;
+      width: 18px;
+      height: 18px;
+      background: $chevron center / contain no-repeat;
+      transition: rotate 200ms $ease;
+    }
+
+    &:open {
+      border-color: var(--primary);
+
+      &::picker-icon {
+        rotate: 180deg;
+      }
+    }
+
+    option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 15px;
+      white-space: normal;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        outline: none;
+        background-color: var(--accent);
+      }
+
+      &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--primary);
+      }
+
+      &:checked {
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      // The tick stands at the end, so all names start on one line.
+      &::checkmark {
+        content: "";
+        order: 1;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin-left: auto;
+        background-color: currentColor;
+        mask: $tick center / contain no-repeat;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .select::picker(select) {
+      opacity: 0;
+      translate: 0 -6px;
+      transition:
+        opacity 160ms ease-out,
+        translate 200ms $ease,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+    }
+
+    .select:open::picker(select) {
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+  }
+}
+
+.check {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--input);
+  border-radius: 7px;
+  background-color: var(--card);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    background-color: var(--primary-foreground);
+    mask: $tick center / contain no-repeat;
+    scale: 0;
+    transition: scale 200ms $ease;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--primary);
+  }
+
+  &:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+
+    &::before {
+      scale: 1;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &[type="radio"] {
+    border-radius: 50%;
+
+    &::before {
+      inset: 5px;
+      border-radius: 50%;
+      mask: none;
+    }
+  }
+
+  // Windows high contrast mode removes the drawn colours.
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::before {
+      content: none;
+    }
+  }
+}

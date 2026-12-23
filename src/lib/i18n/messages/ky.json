@@ -89,7 +89,7 @@
     "filters": "{count, plural, =0 {Чыпкалар} other {Чыпкалар (#)}}",
     "sort": "Иреттөө",
     "sortOptions": {
-      "featured": "Сунушталгандар",
+      "featured": "Сунушталган",
       "newest": "Жаңылар",
       "price_asc": "Адегенде арзаны",
       "price_desc": "Адегенде кымбаты"

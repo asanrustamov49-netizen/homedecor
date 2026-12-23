@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 const controlClass =
-  "w-full rounded-sm border border-input bg-card px-3 text-base placeholder:text-muted-foreground disabled:opacity-60 aria-invalid:border-destructive";
+  "control w-full rounded-sm border border-input bg-card px-3 text-base placeholder:text-muted-foreground disabled:opacity-60 aria-invalid:border-destructive";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(controlClass, "h-11", className)} {...props} />;
@@ -18,7 +18,9 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(controlClass, "h-11", className)} {...props} />;
+  return (
+    <select className={cn(controlClass, "select h-11", className)} {...props} />
+  );
 }
 
 type FieldProps = {

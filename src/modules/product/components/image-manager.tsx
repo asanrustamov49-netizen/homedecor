@@ -182,7 +182,7 @@ export function ImageManager({ product }: ImageManagerProps) {
             target.value = "";
             void upload(files);
           }}
-          className="max-w-full text-sm file:mr-4 file:min-h-11 file:rounded-sm file:border file:border-solid file:border-input file:bg-card file:px-4"
+          className="max-w-full text-sm file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-input file:bg-card file:px-6 file:font-medium file:transition-colors hover:file:border-primary hover:file:bg-accent"
         />
         <p className="text-sm text-muted-foreground">{t("photoHint")}</p>
         {progress !== undefined && (

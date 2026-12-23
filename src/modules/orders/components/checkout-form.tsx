@@ -174,7 +174,7 @@ function CheckoutFields({
             {DELIVERY_METHODS.map((method) => (
               <label
                 key={method}
-                className="flex min-h-14 items-center gap-3 rounded-sm border border-input bg-card px-4 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary"
+                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-sm border border-input bg-card px-4 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-accent has-checked:ring-1 has-checked:ring-primary"
               >
                 <input
                   type="radio"
@@ -182,7 +182,7 @@ function CheckoutFields({
                   {...register("deliveryMethod", {
                     onChange: (event) => fillCity(event.target.value),
                   })}
-                  className="size-4.5 accent-primary"
+                  className="check"
                 />
                 <span className="flex-1">{t(`methods.${method}`)}</span>
                 <span className="text-sm tabular-nums">

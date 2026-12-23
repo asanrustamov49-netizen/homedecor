@@ -218,3 +218,13 @@ test("the header and filters keep their places in both languages", async ({
   };
   expect(await places("/ky/catalog")).toEqual(await places("/ru/catalog"));
 });
+
+test("the sorting list works from the keyboard", async ({ page }) => {
+  await page.goto("/ru/catalog");
+  await page.getByLabel("Сортировка").focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("option", { name: "Новые" })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/sort=newest/);
+});

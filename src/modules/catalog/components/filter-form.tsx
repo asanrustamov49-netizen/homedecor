@@ -140,7 +140,7 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
     >
       {filters.q && <input type="hidden" name="q" value={filters.q} />}
 
-      <div className="grid grid-cols-[9rem_1fr] gap-3 lg:grid-cols-1">
+      <div className="grid grid-cols-[8.5rem_1fr] gap-3 lg:grid-cols-1">
         <Button
           type="button"
           variant="outline"
@@ -168,13 +168,13 @@ export function FilterForm({ filters, options, total }: FilterFormProps) {
         id="catalog-filters"
         className={`${isOpen ? "grid" : "hidden"} gap-8 lg:grid`}
       >
-        <label className="flex min-h-11 items-center gap-3">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input
             type="checkbox"
             name="inStock"
             value="1"
             defaultChecked={filters.inStock}
-            className="size-5 accent-primary"
+            className="check"
           />
           {t("inStock")}
         </label>
