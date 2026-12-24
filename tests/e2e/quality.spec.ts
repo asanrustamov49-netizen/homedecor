@@ -102,3 +102,24 @@ test("security headers are sent", async ({ request }) => {
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-powered-by"]).toBeUndefined();
 });
+
+test("the cart is loaded ahead only when somebody reaches for it", async ({
+  page,
+}) => {
+  const ahead: string[] = [];
+  page.on("request", (request) => {
+    const { pathname, searchParams } = new URL(request.url());
+    if (searchParams.has("_rsc")) {
+      ahead.push(pathname);
+    }
+  });
+
+  await page.goto("/ru");
+  await expect.poll(() => ahead).toContain("/ru/catalog");
+  await page.waitForLoadState("networkidle");
+  expect(ahead).not.toContain("/ru/cart");
+  expect(ahead).not.toContain("/ru/login");
+
+  await page.getByRole("link", { name: /^Корзина/ }).hover();
+  await expect.poll(() => ahead).toContain("/ru/cart");
+});

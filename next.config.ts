@@ -32,8 +32,6 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
   cacheComponents: true,
   partialPrefetching: true,
-  // A first visit does not wait for a separate file of styles.
-  experimental: { inlineCss: true },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

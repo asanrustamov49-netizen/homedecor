@@ -16,6 +16,7 @@ export function FavoritesLink() {
       label={t("favorites", { count })}
       icon={Heart}
       count={count}
+      prefetchOnIntent
     />
   );
 }

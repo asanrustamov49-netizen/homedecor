@@ -16,6 +16,7 @@ export function CartLink() {
       label={t("cart", { count })}
       icon={ShoppingBag}
       count={count}
+      prefetchOnIntent
     />
   );
 }

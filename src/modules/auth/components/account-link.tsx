@@ -18,6 +18,7 @@ export async function AccountLink() {
         caption={user ? t("accountShort") : t("login")}
         label={user ? t("account") : undefined}
         withChildren
+        prefetchOnIntent
         icon={UserRound}
       />
     </>
