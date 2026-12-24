@@ -12,8 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
-import { COLOR_SWATCHES } from "../attributes";
-import { SORT_OPTIONS, type CatalogFilters } from "../filters";
+import { COLOR_SWATCHES, SORT_OPTIONS } from "../attributes";
+import type { CatalogFilters } from "../filters";
 import type { FilterOptions } from "../products";
 
 type FilterFormProps = {

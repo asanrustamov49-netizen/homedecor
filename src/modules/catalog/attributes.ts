@@ -28,3 +28,11 @@ export type Material = (typeof MATERIALS)[number];
 export type Color = keyof typeof COLOR_SWATCHES;
 
 export const COLORS = Object.keys(COLOR_SWATCHES) as [Color, ...Color[]];
+
+/** Here and not next to the schemas: the filter form would bring zod along. */
+export const SORT_OPTIONS = [
+  "featured",
+  "newest",
+  "price_asc",
+  "price_desc",
+] as const;

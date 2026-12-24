@@ -1,12 +1,5 @@
 import { z } from "zod";
-import { COLORS, MATERIALS } from "./attributes";
-
-export const SORT_OPTIONS = [
-  "featured",
-  "newest",
-  "price_asc",
-  "price_desc",
-] as const;
+import { COLORS, MATERIALS, SORT_OPTIONS } from "./attributes";
 
 export const slugSchema = z
   .string()
